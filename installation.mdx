@@ -1,0 +1,230 @@
+---
+title: Installation
+description: Install Chatuino on your system
+---
+
+Choose the installation method that works best for your system.
+
+## Arch Linux
+
+Install the `chatuino-bin` package from the AUR:
+
+<CodeGroup>
+```bash yay
+yay -S chatuino-bin
+```
+
+```bash paru
+paru -S chatuino-bin
+```
+
+```bash Manual
+git clone https://aur.archlinux.org/chatuino-bin.git
+cd chatuino-bin
+makepkg -si
+```
+</CodeGroup>
+
+[![chatuino-bin](https://img.shields.io/aur/version/chatuino-bin?color=1793d1&label=chatuino-bin&logo=arch-linux&style=for-the-badge)](https://aur.archlinux.org/packages/chatuino-bin/)
+
+## Install Script (Linux/macOS)
+
+Use the official install script to download and install the latest version:
+
+```bash
+curl -sSfL https://chatuino.net/install | sh
+```
+
+<Accordion title="Install Script Options">
+  <ParamField path="-b" type="string">
+    Install to a specific directory
+    
+    ```bash
+    curl -sSfL https://chatuino.net/install | sh -s -- -b /usr/local/bin
+    ```
+  </ParamField>
+  
+  <ParamField path="-v" type="string">
+    Install a specific version
+    
+    ```bash
+    curl -sSfL https://chatuino.net/install | sh -s -- -v v0.6.2
+    ```
+  </ParamField>
+</Accordion>
+
+<Note>
+  The install script requires `curl` and `sh`. On most systems, these are pre-installed.
+</Note>
+
+## Pre-built Binaries
+
+Download pre-compiled binaries for your platform:
+
+<Steps>
+  <Step title="Download">
+    Visit the [releases page](https://github.com/julez-dev/chatuino/releases) and download the archive for your platform:
+    
+    - **Linux**: `chatuino_Linux_x86_64.tar.gz` or `chatuino_Linux_arm64.tar.gz`
+    - **macOS**: `chatuino_Darwin_x86_64.tar.gz` or `chatuino_Darwin_arm64.tar.gz`
+    - **Windows**: `chatuino_Windows_x86_64.zip` or `chatuino_Windows_arm64.zip`
+  </Step>
+  
+  <Step title="Extract">
+    Extract the archive:
+    
+    ```bash Linux/macOS
+    tar -xzf chatuino_*.tar.gz
+    ```
+    
+    ```powershell Windows
+    Expand-Archive chatuino_*.zip
+    ```
+  </Step>
+  
+  <Step title="Install">
+    Move the binary to a location in your `PATH`:
+    
+    ```bash Linux/macOS
+    sudo mv chatuino /usr/local/bin/
+    ```
+    
+    ```powershell Windows
+    Move-Item chatuino.exe C:\Windows\System32\
+    ```
+  </Step>
+</Steps>
+
+## Install from Source
+
+<Note>
+  **Prerequisites**: Go 1.21 or later is required. Install from [go.dev](https://go.dev/dl/).
+</Note>
+
+Install directly using Go:
+
+```bash
+go install github.com/julez-dev/chatuino@latest
+```
+
+The binary will be installed to `$GOPATH/bin/chatuino` (typically `~/go/bin/chatuino`).
+
+<Warning>
+  Make sure `$GOPATH/bin` is in your `PATH`:
+  
+  ```bash
+  export PATH="$PATH:$(go env GOPATH)/bin"
+  ```
+</Warning>
+
+### Build from Source
+
+For development or customization:
+
+```bash
+# Clone the repository
+git clone https://github.com/julez-dev/chatuino.git
+cd chatuino
+
+# Build
+go build -o chatuino .
+
+# Install
+sudo mv chatuino /usr/local/bin/
+```
+
+## Verify Installation
+
+Confirm Chatuino is installed correctly:
+
+```bash
+chatuino --version
+```
+
+You should see output similar to:
+
+```
+Chatuino version v0.6.2
+```
+
+## Docker
+
+Chatuino is also available as a Docker image:
+
+```bash
+docker pull ghcr.io/julez-dev/chatuino:latest
+```
+
+<Note>
+  Running terminal applications in Docker requires additional TTY configuration. The native installation methods are recommended for most users.
+</Note>
+
+## System Requirements
+
+<AccordionGroup>
+  <Accordion title="Terminal Emulator">
+    Chatuino works in any modern terminal emulator. For graphical emote rendering, you'll need:
+    
+    - **Kitty** - Full support for inline image rendering
+    - **Ghostty** - Full support for inline image rendering
+    - Other terminals will display emotes as text codes
+  </Accordion>
+  
+  <Accordion title="Platform Support">
+    - **Linux**: Fully supported (x86_64, arm64)
+    - **macOS**: Fully supported (x86_64, arm64)
+    - **Windows**: Supported but graphical emotes are not available
+  </Accordion>
+  
+  <Accordion title="Optional Dependencies">
+    - **Keyring**: For secure token storage (system keyring on Linux/macOS)
+    - **SQLite**: Built-in for message logging (no external dependency)
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Command not found">
+    If you get "command not found" after installation:
+    
+    1. Check if the binary is in your PATH:
+       ```bash
+       which chatuino
+       ```
+    
+    2. If using `go install`, ensure `$GOPATH/bin` is in your PATH:
+       ```bash
+       export PATH="$PATH:$(go env GOPATH)/bin"
+       ```
+    
+    3. Try running with the full path:
+       ```bash
+       ~/go/bin/chatuino
+       ```
+  </Accordion>
+  
+  <Accordion title="Permission denied">
+    If you get permission denied when running Chatuino:
+    
+    ```bash
+    chmod +x /path/to/chatuino
+    ```
+  </Accordion>
+  
+  <Accordion title="Graphical emotes not working">
+    Graphical emote rendering requires:
+    
+    1. Kitty or Ghostty terminal emulator
+    2. Unix-based system (Linux, macOS)
+    3. Enable in settings: `chat.graphic_emotes: true`
+    
+    See the [configuration guide](/configuration/settings) for details.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+  Learn how to authenticate and join your first chat
+</Card>

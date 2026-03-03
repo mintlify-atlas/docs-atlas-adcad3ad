@@ -1,0 +1,304 @@
+---
+title: 'Chat Features'
+description: 'Message display, search, navigation, and local commands'
+---
+
+Chatuino displays various Twitch events and provides powerful features for navigating and filtering chat.
+
+## Message Types
+
+Chatuino renders different types of Twitch events in chat:
+
+<CardGroup cols={2}>
+  <Card title="Chat Messages" icon="message">
+    Regular messages with timestamps, badges, username colors, and emotes
+  </Card>
+  <Card title="Subscriptions" icon="star">
+    Sub and resub notifications with tier, month count, and streak information
+  </Card>
+  <Card title="Sub Gifts" icon="gift">
+    Sub gift notifications showing gifter, recipient, tier, and duration
+  </Card>
+  <Card title="Announcements" icon="bullhorn">
+    Colored announcements from moderators and broadcasters
+  </Card>
+  <Card title="Timeouts & Bans" icon="ban">
+    User timeout and ban events with duration and reason
+  </Card>
+  <Card title="Message Deletions" icon="trash">
+    Individual message deletion notifications
+  </Card>
+  <Card title="Polls" icon="poll-h">
+    Live poll display with real-time vote counts
+  </Card>
+  <Card title="Raids" icon="user-group">
+    Raid notifications (incoming and outgoing)
+  </Card>
+</CardGroup>
+
+### Message Display Format
+
+Messages are displayed with:
+
+```
+  15:04:05 [badges] username: message content
+```
+
+- **Timestamp**: Configurable format (see `settings.chat.time_format`)
+- **Badges**: Optional display of subscriber, moderator, VIP badges
+- **Username**: Colored based on user's chat color (or random if none set)
+- **Message**: With emote replacements and word wrapping
+
+<Tip>
+  Timestamps use your local timezone. The format can be customized in `settings.yaml`.
+</Tip>
+
+## Keyboard Navigation
+
+### Basic Movement
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | Navigate up/down by message |
+| `t` | Jump to top of chat |
+| `b` | Jump to bottom of chat |
+| `i` | Enter insert mode (send messages) |
+| `Escape` | Exit insert/search/inspect mode |
+
+### Insert Mode
+
+<Steps>
+  <Step title="Enter Insert Mode">
+    Press `i` to focus the message input
+  </Step>
+  
+  <Step title="Type Your Message">
+    Auto-completion available for usernames and emotes
+  </Step>
+  
+  <Step title="Send Message">
+    - `Enter`: Send and return to view mode
+    - `Alt+Enter`: Send and stay in insert mode (quick send)
+  </Step>
+  
+  <Step title="Exit Without Sending">
+    Press `Escape` to cancel and return to view mode
+  </Step>
+</Steps>
+
+<Note>
+  In anonymous mode, insert mode is disabled since you cannot send messages.
+</Note>
+
+## Message Search
+
+Press `/` to enter search mode. Chatuino provides advanced search syntax for filtering messages.
+
+<img src="/images/message-search.png" alt="Message search interface" />
+
+### Search Syntax
+
+By default, typing a term searches both message content and usernames.
+
+#### Basic Filters
+
+| Filter | Description | Example |
+|--------|-------------|----------|
+| `hello` | Content or username contains "hello" | `hello` |
+| `content:term` | Message content contains term | `content:GG` |
+| `user:term` | Username contains term | `user:nightbot` |
+| `badge:name` | User has specific badge | `badge:moderator` |
+| `is:mod` | Moderator messages only | `is:mod` |
+| `is:sub` | Subscriber messages only | `is:sub` |
+| `is:vip` | VIP messages only | `is:vip` |
+| `is:first` | First-time chatter messages | `is:first` |
+
+#### Advanced Filters
+
+<Accordion title="Regex Search">
+  Use regular expressions for pattern matching:
+  
+  ```
+  /pattern/
+  ```
+  Searches both content and username with the regex pattern.
+  
+  Or scope to specific fields:
+  ```
+  user:/^mod_/
+  content:/https?://\S+/
+  ```
+</Accordion>
+
+<Accordion title="Negation">
+  Prefix any filter with `-` to negate it:
+  
+  ```
+  -user:nightbot
+  -badge:subscriber
+  -is:mod
+  ```
+</Accordion>
+
+<Accordion title="Quoted Phrases">
+  Match phrases with spaces using quotes:
+  
+  ```
+  "good game"
+  content:"first time"
+  ```
+</Accordion>
+
+#### Filter Aliases
+
+- `msg:` → `content:`
+- `from:` → `user:`
+
+### Combining Filters
+
+Multiple filters are combined with **AND** logic:
+
+```
+user:julez content:GG is:sub
+```
+
+This matches messages from "julez" containing "GG" that are from a subscriber.
+
+### Search Navigation
+
+<Steps>
+  <Step title="Start Search">
+    Press `/` and type your query
+  </Step>
+  
+  <Step title="Navigate Results">
+    Use `↑` and `↓` to move through matching messages
+  </Step>
+  
+  <Step title="Jump to Match">
+    Press `Enter` to exit search and keep the selected message focused
+  </Step>
+  
+  <Step title="Cancel Search">
+    Press `Escape` to exit search and return to the bottom of chat
+  </Step>
+</Steps>
+
+<Tip>
+  Search requires at least 3 characters to activate. A match counter displays in the search bar.
+</Tip>
+
+## Local Commands
+
+These commands filter chat locally without affecting the actual Twitch channel:
+
+### Local Subscribers Mode
+
+```
+/localsubscribers
+```
+
+Filters chat to show only messages from subscribers. Useful for:
+- High-volume chats
+- Finding subscriber-only conversations
+- Reducing noise during events
+
+To disable:
+```
+/localsubscribersoff
+```
+
+<Note>
+  Your own messages, the broadcaster, moderators, VIPs, paid messages, staff, and messages with bits are **never** filtered out.
+</Note>
+
+### Unique Only Mode
+
+```
+/uniqueonly
+```
+
+Filters chat to hide duplicate or similar messages. Uses Levenshtein distance to detect similarity:
+- Exact duplicates are hidden
+- Messages with Levenshtein distance < 3 are hidden
+- Caches messages for 10 seconds
+
+To disable:
+```
+/uniqueonlyoff
+```
+
+<Warning>
+  Unique only mode is aggressive and may hide legitimate messages in spam-heavy chats. Use carefully.
+</Warning>
+
+## Additional Features
+
+### Message Duplication Bypass
+
+Chatuino automatically handles Twitch's duplicate message filter:
+
+- If you send the same message twice, a zero-width character (`U+E0000`) is appended
+- Alt+Enter sends without clearing the input (quick send)
+- The duplicate character is invisible in Twitch chat
+
+### Copy Message to Input
+
+Press `Alt+C` on any message to copy its content to your input field. Perfect for:
+- Repeating messages
+- Quoting others
+- Building on previous messages
+
+### Message Timeout Shortcut
+
+Press `t` while hovering over a message to quickly populate the input with:
+
+```
+/timeout <username> 600
+```
+
+<Tip>
+  This is the fastest way to timeout a user for 10 minutes (600 seconds).
+</Tip>
+
+### Stream Information
+
+If available, stream info displays at the top of chat:
+- Stream title
+- Game/category
+- Viewer count
+- Uptime
+
+<img src="/images/chat-view.png" alt="Chat view with stream info" />
+
+### Smooth Scrolling
+
+Enable smooth scrolling in settings for animated viewport movement:
+
+```yaml
+chat:
+  smooth_scroll: true
+```
+
+This interpolates scroll position at 60 FPS with a lerp factor of 0.08.
+
+## Performance
+
+### Message Cleanup
+
+To prevent memory issues, Chatuino automatically prunes old messages:
+
+- **Cleanup threshold**: 1200 messages
+- **Cleanup target**: 800 messages (removes oldest 400)
+- **Condition**: Only when you're viewing the newest message and not searching
+
+<Note>
+  User color cache is also cleaned during pruning to free memory.
+</Note>
+
+### Viewport Optimization
+
+Chatuino only renders visible lines:
+- Chat window maintains `lineStart` and `lineEnd` pointers
+- Messages are wordwrapped on width changes
+- Entry-to-line mapping handles multi-line messages efficiently

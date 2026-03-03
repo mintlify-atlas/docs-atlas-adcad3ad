@@ -1,0 +1,162 @@
+---
+title: 'Managing Accounts'
+description: 'Manage multiple Twitch accounts and anonymous mode'
+---
+
+Chatuino allows you to manage multiple Twitch accounts in addition to an anonymous account, which lets you view chat without logging in.
+
+## Account Management UI
+
+Access the account management interface by running:
+
+```bash
+chatuino account
+```
+
+This opens an interactive TUI where you can manage all your accounts.
+
+<img src="/images/account-ui.png" alt="Account Management UI" />
+
+## Authentication Flow
+
+<Steps>
+  <Step title="Start Authentication">
+    Select **Add Account** in the account management UI. This will initiate the OAuth flow.
+  </Step>
+  
+  <Step title="Browser Authorization">
+    Your default browser will open to Twitch's authorization page. Log in with the account you want to add.
+  </Step>
+  
+  <Step title="Grant Permissions">
+    Review and approve the requested permissions. Chatuino requires these scopes:
+    - Read chat messages
+    - Send chat messages
+    - Moderator actions (if applicable)
+  </Step>
+  
+  <Step title="Complete Setup">
+    Once authorized, return to the TUI. Your account will be added to Chatuino.
+  </Step>
+</Steps>
+
+## Account Commands
+
+The `account` command supports several subcommands:
+
+<Accordion title="List Accounts">
+  View all configured accounts:
+  ```bash
+  chatuino account list
+  ```
+</Accordion>
+
+<Accordion title="Add Account">
+  Launch the interactive account manager to add new accounts:
+  ```bash
+  chatuino account
+  ```
+</Accordion>
+
+<Accordion title="Remove Account">
+  Accounts can be removed through the interactive account manager UI.
+</Accordion>
+
+## Multiple Account Management
+
+### Switching Between Accounts
+
+Each tab in Chatuino is associated with a specific account. When creating a new tab:
+
+1. Press `Ctrl+T` to open the new tab dialog
+2. Select the account from the list
+3. Choose the channel to join
+
+You can have multiple tabs open with different accounts simultaneously, allowing you to:
+- Monitor channels from multiple accounts
+- Moderate with your mod account while chatting with your main account
+- Switch contexts without losing chat history
+
+### Main Account
+
+The first account you add becomes your **main account**. This account is used for:
+- Emote fetching and caching
+- Badge fetching
+- API requests when user authentication is required
+
+<Note>
+  If you have a main account configured, Chatuino uses your local authentication instead of the Chatuino server for emote and badge fetching.
+</Note>
+
+## Anonymous Mode
+
+Anonymous mode lets you view chat without logging in. This is useful for:
+- Browsing channels without an account
+- Monitoring streams without appearing in viewer lists
+- Testing Chatuino features before authenticating
+
+### Anonymous Limitations
+
+<Warning>
+  In anonymous mode, you **cannot**:
+  - Send chat messages
+  - Use moderation commands
+  - Access subscriber or follower emotes
+  - View subscriber-only chat
+</Warning>
+
+### Using Anonymous Mode
+
+Anonymous mode is automatically available when you start Chatuino without any configured accounts. You can:
+- Join any public channel
+- View messages and emotes
+- Search chat history
+- Inspect users
+
+## Token Storage
+
+Chatuino stores authentication tokens securely using your system's keyring service:
+
+<Tabs>
+  <Tab title="Linux">
+    Uses `libsecret` (GNOME Keyring) or `kwallet` (KDE Wallet)
+  </Tab>
+  <Tab title="macOS">
+    Uses the system Keychain
+  </Tab>
+  <Tab title="Windows">
+    Uses Windows Credential Manager
+  </Tab>
+</Tabs>
+
+### Plain Text Fallback
+
+If no keyring is available on your system, you can enable plain text storage:
+
+```bash
+chatuino --plain-auth-storage
+```
+
+Or set the environment variable:
+
+```bash
+export CHATUINO_PLAIN_AUTH_STORAGE=true
+```
+
+<Warning>
+  Plain text storage saves tokens in `~/.config/chatuino/accounts.json`. This is less secure and should only be used if keyring is unavailable.
+</Warning>
+
+## State Persistence
+
+Chatuino saves your session state when you exit:
+- Open tabs and their associated accounts
+- Active channels
+- Tab focus position
+- Local filter settings (`/localsubscribers`, `/uniqueonly`)
+
+When you restart Chatuino, it attempts to restore your last session with all open tabs.
+
+<Tip>
+  Chatuino is designed for users who monitor multiple channels simultaneously over extended periods.
+</Tip>

@@ -1,0 +1,277 @@
+---
+title: Tab Types
+description: Channel, Mention, and Live Notification tabs
+---
+
+Chatuino offers three tab types to help you organize and monitor your Twitch experience. Press Ctrl+T to create a new tab and choose the type.
+
+## Tab Types Overview
+
+| Type | Icon | Purpose | Use Case |
+|------|------|---------|----------|
+| Channel | None | Join a specific channel's chat | Normal chat viewing, like web chat |
+| Mention | Bell (🔔) | Aggregate mentions from all tabs | Monitor when you're mentioned across channels |
+| Live Notification | Bell (🔔) | Track channel online/offline status | Get notified when channels go live or offline |
+
+## Channel Tabs
+
+Channel tabs are the default tab type. They function like the normal Twitch web chat, allowing you to join and interact with a specific channel or broadcaster.
+
+### Creating a Channel Tab
+
+<Steps>
+  <Step title="Open the tab creation dialog">
+    Press Ctrl+T to open the new tab dialog.
+  </Step>
+
+  <Step title="Select Channel type">
+    Choose "Channel" from the tab type options (this is the default).
+  </Step>
+
+  <Step title="Enter channel name">
+    Type the broadcaster's username (e.g., `shroud`, `pokimane`, `xqc`).
+    
+    Chatuino provides auto-completion for channel names as you type.
+  </Step>
+
+  <Step title="Join the channel">
+    Press Enter to create the tab and join the channel's chat.
+  </Step>
+</Steps>
+
+### Channel Tab Features
+
+- View and send chat messages
+- See emotes, badges, and user information
+- Use [search](/advanced/message-search) to filter messages
+- Inspect individual chatters (Ctrl+L)
+- Execute commands like `/ban`, `/timeout`, `/clear`
+- View announcements, polls, and sub gifts
+
+## Mention Tabs
+
+Mention tabs display all messages from open Channel tabs that mention one of your configured users. This is useful for monitoring multiple channels and catching when someone mentions you.
+
+### Creating a Mention Tab
+
+<Steps>
+  <Step title="Open the tab creation dialog">
+    Press Ctrl+T to open the new tab dialog.
+  </Step>
+
+  <Step title="Select Mention type">
+    Choose "Mention" from the tab type options.
+  </Step>
+
+  <Step title="Name the tab">
+    Give your mention tab a descriptive name (e.g., "My Mentions").
+  </Step>
+
+  <Step title="Create the tab">
+    Press Enter to create the mention tab.
+  </Step>
+</Steps>
+
+### How Mention Tabs Work
+
+- Aggregates mentions from **all open Channel tabs**
+- Monitors your configured accounts
+- Shows a bell icon (🔔) in the tab name when new mentions arrive
+- Displays the channel where the mention occurred
+- Updates in real-time as you're mentioned
+
+### Configuration
+
+Mention tabs monitor the accounts you've configured in Chatuino. Add accounts to be notified when they're mentioned:
+
+```bash
+# List your accounts
+chatuino account list
+
+# Add a new account
+chatuino account add
+```
+
+Mention tabs will track mentions for all non-anonymous accounts.
+
+### Example Use Case
+
+You're moderating multiple channels and want to see when other mods mention you:
+
+1. Open Channel tabs for each channel you moderate
+2. Create a Mention tab named "Mod Mentions"
+3. When anyone in any channel mentions your username, the message appears in the Mention tab
+4. The bell icon (🔔) in the tab name indicates new mentions
+
+## Live Notification Tabs
+
+Live Notification tabs notify you when channels in your open tabs go online or offline. A bell icon appears next to the tab when a channel's status changes.
+
+### Creating a Live Notification Tab
+
+<Steps>
+  <Step title="Open the tab creation dialog">
+    Press Ctrl+T to open the new tab dialog.
+  </Step>
+
+  <Step title="Select Live Notification type">
+    Choose "Live Notification" from the tab type options.
+  </Step>
+
+  <Step title="Name the tab">
+    Give your notification tab a descriptive name (e.g., "Stream Alerts").
+  </Step>
+
+  <Step title="Create the tab">
+    Press Enter to create the live notification tab.
+  </Step>
+</Steps>
+
+### How Live Notification Tabs Work
+
+- Monitors **all open Channel tabs** for stream status changes
+- Shows a bell icon (🔔) next to the tab when a channel goes **offline**
+- Displays notifications when channels go online
+- Updates in real-time using Twitch EventSub
+- Helps you track when streamers start or end their broadcasts
+
+### Notification Events
+
+**Channel goes online:**
+- Notification appears in the Live Notification tab
+- Shows stream title and category
+- No bell icon (not considered an alert)
+
+**Channel goes offline:**
+- Notification appears in the Live Notification tab
+- Bell icon (🔔) appears next to the tab name
+- Alert persists until you view the tab
+
+### Example Use Case
+
+You follow several streamers with different schedules:
+
+1. Open Channel tabs for each streamer
+2. Create a Live Notification tab named "Stream Alerts"
+3. When any streamer goes live, you see a notification
+4. When any streamer goes offline, the bell icon appears
+5. Quickly check which channels are currently live
+
+## Tab Management
+
+### Creating Tabs
+
+**Keyboard shortcut:**
+```
+Ctrl+T
+```
+
+**Command:**
+```
+/join channel_name
+```
+
+### Switching Between Tabs
+
+**Keyboard shortcuts:**
+- Next tab: Ctrl+Right
+- Previous tab: Ctrl+Left
+- Tab by number: Alt+1, Alt+2, etc.
+
+### Closing Tabs
+
+**Keyboard shortcut:**
+```
+Ctrl+W
+```
+
+**Command:**
+```
+/close
+```
+
+### Tab Persistence
+
+Chatuino saves your open tabs when you exit the application. When you restart, it attempts to restore your last session with all open tabs.
+
+<Note>
+Tab state is saved in `~/.config/chatuino/state.json`. All tabs (Channel, Mention, and Live Notification) are restored on startup.
+</Note>
+
+## Best Practices
+
+### Organize Your Workflow
+
+**Moderator setup:**
+1. Channel tabs for each channel you moderate
+2. One Mention tab to catch @mentions across all channels
+3. One Live Notification tab to track when channels go live
+
+**Viewer setup:**
+1. Channel tabs for your favorite streamers
+2. One Mention tab to see when friends mention you
+3. One Live Notification tab to know when streamers go live
+
+### Tab Naming
+
+Give descriptive names to Mention and Live Notification tabs:
+- "My Mentions" instead of "Mention"
+- "Stream Alerts" instead of "Live"
+- "Mod Mentions" for moderation-specific mentions
+
+### Performance Tips
+
+- **Limit open tabs**: Each Channel tab maintains an active IRC connection
+- **Use tab persistence**: Don't recreate tabs on every launch
+- **Close unused tabs**: Free up resources by closing tabs you're not monitoring
+- **Enable logging**: Use [chat logging](/advanced/chat-logging) to search history without keeping all tabs open
+
+## Notification Icons
+
+### Bell Icon (🔔)
+
+The bell icon appears in two tab types:
+
+**Mention tabs:**
+- Indicates new mentions since you last viewed the tab
+- Disappears when you switch to the tab
+- Reappears when new mentions arrive
+
+**Live Notification tabs:**
+- Indicates a channel went offline
+- Persists until you view the tab
+- Does **not** appear when channels go online
+
+### Clearing Notifications
+
+Switch to the tab to clear the bell icon:
+
+1. Press Ctrl+Right or Ctrl+Left to cycle through tabs
+2. Or press Alt+[number] to jump directly to the tab
+3. View the tab contents
+4. The bell icon disappears
+
+## Advanced Configuration
+
+### Vertical Tab List
+
+Display tabs vertically instead of horizontally:
+
+```yaml
+vertical_tab_list: true
+```
+
+Add this to your `~/.config/chatuino/settings.yaml` file.
+
+### Custom Key Bindings
+
+Customize tab-related key bindings in `~/.config/chatuino/keymap.yaml`:
+
+```yaml
+new_tab: "ctrl+t"
+close_tab: "ctrl+w"
+next_tab: "ctrl+right"
+prev_tab: "ctrl+left"
+```
+
+Press `?` inside Chatuino to view all available key bindings.

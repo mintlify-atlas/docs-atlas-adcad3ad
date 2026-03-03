@@ -1,0 +1,125 @@
+---
+title: Introduction
+description: A Twitch chat client that runs in your terminal
+---
+
+<img
+  src="/images/chatuino_splash.png"
+  alt="Chatuino"
+  style={{ borderRadius: '0.5rem', maxWidth: '400px', margin: '0 auto', display: 'block' }}
+/>
+
+## Welcome to Chatuino
+
+If you spend time in Twitch chat and prefer working in a terminal, Chatuino gives you a native experience without the browser overhead. It handles multiple accounts, displays emotes directly in supported terminals, and stays out of your way.
+
+Built with Go and [Bubble Tea](https://github.com/charmbracelet/bubbletea), Chatuino draws inspiration from [Chatterino](https://github.com/Chatterino/chatterino2) and [twitch-tui](https://github.com/Xithrius/twitch-tui).
+
+<img
+  src="/images/demo.gif"
+  alt="Demo of Chatuino in action"
+  style={{ borderRadius: '0.5rem' }}
+/>
+
+## Get Started
+
+<CardGroup cols={2}>
+  <Card
+    title="Installation"
+    icon="download"
+    href="/installation"
+  >
+    Install Chatuino on Linux, macOS, or from source
+  </Card>
+  <Card
+    title="Quickstart"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Get up and running in minutes
+  </Card>
+  <Card
+    title="Account Management"
+    icon="user"
+    href="/usage/accounts"
+  >
+    Manage multiple Twitch accounts
+  </Card>
+  <Card
+    title="Configuration"
+    icon="gear"
+    href="/configuration/settings"
+  >
+    Customize keybinds, themes, and chat settings
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Multiple Accounts" icon="users">
+    Easily switch between multiple Twitch accounts or lurk anonymously without logging in
+  </Card>
+  <Card title="Multiple Chats" icon="messages">
+    Join any number of chats simultaneously with persistent tab sessions
+  </Card>
+  <Card title="Emote Support" icon="face-smile">
+    In-terminal emote rendering (Kitty, Ghostty) with 7TV and BTTV support
+  </Card>
+  <Card title="Auto-Completion" icon="sparkles">
+    Tab completion for emotes, usernames, and commands
+  </Card>
+  <Card title="User Inspection" icon="magnifying-glass">
+    View chat history per user with fuzzy search
+  </Card>
+  <Card title="Smart Notifications" icon="bell">
+    Dedicated tabs for mentions and live alerts
+  </Card>
+  <Card title="Message Search" icon="search">
+    Powerful search with regex support and filter syntax
+  </Card>
+  <Card title="Moderator Tools" icon="shield">
+    Quick timeout shortcuts and moderation commands
+  </Card>
+  <Card title="Chat Logging" icon="database">
+    Local SQLite-based message logging with full history
+  </Card>
+  <Card title="Custom Commands" icon="code">
+    Create commands with templating support
+  </Card>
+  <Card title="Theming" icon="palette">
+    Configurable themes and keybinds
+  </Card>
+  <Card title="Self-Hostable" icon="server">
+    Optional self-hosted server component
+  </Card>
+</CardGroup>
+
+## What's Next?
+
+<Steps>
+  <Step title="Install Chatuino">
+    Choose your preferred installation method from the [installation guide](/installation)
+  </Step>
+  <Step title="Add Your Account">
+    Run `chatuino account` to authenticate with Twitch
+  </Step>
+  <Step title="Join a Chat">
+    Launch Chatuino and press `Ctrl+T` to join your first channel
+  </Step>
+  <Step title="Explore Features">
+    Press `?` in the app to view all available keybinds
+  </Step>
+</Steps>
+
+## Community
+
+Contributions are welcome! If you contribute to Chatuino, add yourself to `contributor/contributors.json` with your GitHub username, email, and optionally your Twitch login name to receive attribution and a special contributor badge in chat.
+
+<Card
+  title="View on GitHub"
+  icon="github"
+  href="https://github.com/julez-dev/chatuino"
+>
+  Check out the source code, report issues, or contribute
+</Card>

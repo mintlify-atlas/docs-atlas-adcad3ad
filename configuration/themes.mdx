@@ -1,0 +1,176 @@
+---
+title: Theme Customization
+description: Customize Chatuino's colors with theme.yaml
+---
+
+You can configure the colors used by Chatuino with the `theme.yaml` file.
+
+Your theme file is read from `~/.config/chatuino/theme.yaml` (the config directory may differ depending on your OS). Create the file if it doesn't exist.
+
+## Default Theme
+
+The default theme is inspired by the [Nord color scheme](https://www.nordtheme.com/):
+
+```yaml
+# Emote provider colors
+seven_tv_emote_color: "#88c0d0"
+twitch_tv_emote_color: "#b48ead"
+better_ttv_emote_color: "#bf616a"
+
+# Input
+input_prompt_color: "#88c0d0"
+
+# Chat user colors
+chat_streamer_color: "#d08770"
+chat_vip_color: "#b48ead"
+chat_sub_color: "#a3be8c"
+chat_turbo_color: "#5e81ac"
+chat_moderator_color: "#a3be8c"
+chat_indicator_color: "#88c0d0"
+
+# Alert colors
+chat_sub_alert_color: "#b48ead"
+chat_notice_alert_color: "#ebcb8b"
+chat_clear_chat_color: "#d08770"
+chat_error_color: "#bf616a"
+
+# List/selection colors
+list_selected_color: "#88c0d0"
+list_label_color: "#81a1c1"
+active_label_color: "#ebcb8b"
+
+# Status
+status_color: "#88c0d0"
+
+# Splash screen
+chatuino_splash_color: "#8fbcbb"
+splash_highlight_color: "#d8dee9"
+
+# Tab headers
+tab_header_background_color: "#3b4252"
+tab_header_active_background_color: "#2e3440"
+
+# Borders
+inspect_border_color: "#5e81ac"
+
+# List styling
+list_background_color: "#2e3440"
+list_font_color: "#d8dee9"
+
+# UI chrome
+dimmed_text_color: "#4c566a"
+```
+
+## Theme Properties
+
+### Emote Provider Colors
+
+When `graphic_emotes` is disabled (text mode), emotes are displayed in colors based on their provider:
+
+- **seven_tv_emote_color**: SevenTV emotes (default: `#88c0d0` - frost blue)
+- **twitch_tv_emote_color**: Twitch emotes (default: `#b48ead` - aurora purple)
+- **better_ttv_emote_color**: BetterTTV emotes (default: `#bf616a` - aurora red)
+
+### Input
+
+- **input_prompt_color**: Color of the input prompt indicator (default: `#88c0d0` - frost blue)
+
+### Chat User Colors
+
+Colors for different user roles and badges in chat:
+
+- **chat_streamer_color**: Broadcaster username (default: `#d08770` - aurora orange)
+- **chat_vip_color**: VIP users (default: `#b48ead` - aurora purple)
+- **chat_sub_color**: Subscribers (default: `#a3be8c` - aurora green)
+- **chat_turbo_color**: Turbo users (default: `#5e81ac` - frost dark blue)
+- **chat_moderator_color**: Moderators (default: `#a3be8c` - aurora green)
+- **chat_indicator_color**: General chat indicators (default: `#88c0d0` - frost blue)
+
+### Alert Colors
+
+Colors for various chat alerts and notifications:
+
+- **chat_sub_alert_color**: Subscription notifications (default: `#b48ead` - aurora purple)
+- **chat_notice_alert_color**: General notices (default: `#ebcb8b` - aurora yellow)
+- **chat_clear_chat_color**: Message deletion/timeout alerts (default: `#d08770` - aurora orange)
+- **chat_error_color**: Error messages (default: `#bf616a` - aurora red)
+
+### List/Selection Colors
+
+- **list_selected_color**: Currently selected item in lists (default: `#88c0d0` - frost blue)
+- **list_label_color**: List labels and headers (default: `#81a1c1` - frost light blue)
+- **active_label_color**: Active/focused labels (default: `#ebcb8b` - aurora yellow)
+
+### Status
+
+- **status_color**: Status bar and status text (default: `#88c0d0` - frost blue)
+
+### Splash Screen
+
+- **chatuino_splash_color**: Chatuino logo color on startup (default: `#8fbcbb` - frost cyan)
+- **splash_highlight_color**: Splash screen highlight text (default: `#d8dee9` - snow storm light)
+
+### Tab Headers
+
+- **tab_header_background_color**: Inactive tab background (default: `#3b4252` - polar night light)
+- **tab_header_active_background_color**: Active tab background (default: `#2e3440` - polar night dark)
+
+### Borders
+
+- **inspect_border_color**: Border color for inspection panels (default: `#5e81ac` - frost dark blue)
+
+### List Styling
+
+- **list_background_color**: Background color for list components (default: `#2e3440` - polar night dark)
+- **list_font_color**: Text color in lists (default: `#d8dee9` - snow storm light)
+
+### UI Chrome
+
+- **dimmed_text_color**: Color for dimmed/secondary text (default: `#4c566a` - polar night bright)
+
+## Color Format
+
+All color properties accept standard hex color codes in the format `#RRGGBB`.
+
+Examples:
+- `#88c0d0` - Light blue
+- `#bf616a` - Red
+- `#a3be8c` - Green
+- `#2e3440` - Dark gray
+
+## Creating Custom Themes
+
+To create a custom theme:
+
+1. Copy the default theme configuration above to `~/.config/chatuino/theme.yaml`
+2. Modify the color values to your preferred hex codes
+3. Restart Chatuino to see your changes
+
+<Tip>
+Start with a well-known color scheme (like Dracula, Gruvbox, or Solarized) and map the theme properties to their corresponding colors for a cohesive look.
+</Tip>
+
+## Nord Color Reference
+
+The default theme uses these Nord palette colors:
+
+**Polar Night** (dark backgrounds):
+- `#2e3440` - Dark
+- `#3b4252` - Light
+- `#4c566a` - Bright
+
+**Snow Storm** (light foregrounds):
+- `#d8dee9` - Light
+
+**Frost** (blues):
+- `#88c0d0` - Blue
+- `#81a1c1` - Light Blue  
+- `#5e81ac` - Dark Blue
+- `#8fbcbb` - Cyan
+
+**Aurora** (accents):
+- `#bf616a` - Red
+- `#d08770` - Orange
+- `#ebcb8b` - Yellow
+- `#a3be8c` - Green
+- `#b48ead` - Purple

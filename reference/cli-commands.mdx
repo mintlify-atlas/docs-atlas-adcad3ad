@@ -1,0 +1,313 @@
+---
+title: CLI Commands
+description: Complete reference for all Chatuino command-line commands and flags
+---
+
+Chatuino provides several CLI commands for managing accounts, running servers, analyzing cache, and more.
+
+## Main Command
+
+### chatuino
+
+Launches the Chatuino TUI application.
+
+```bash
+chatuino [flags]
+```
+
+**Description**: A TUI client for Twitch's IRC service. Before using Chatuino, you may want to manage your accounts using the account command.
+
+#### Global Flags
+
+<ParamField path="--client-id" type="string" default="jliqj1q6nmp0uh5ofangdx4iac7yd9">
+  OAuth Client-ID. Can also be set via `CHATUINO_CLIENT_ID` environment variable.
+</ParamField>
+
+<ParamField path="--api-host" type="string" default="https://chatuino.net">
+  Host of the Chatuino API. Can also be set via `CHATUINO_API_HOST` environment variable.
+</ParamField>
+
+<ParamField path="--log" type="boolean" default="false">
+  Enable application logging.
+</ParamField>
+
+<ParamField path="--log-to-file" type="boolean" default="false">
+  Log to file instead of stderr. Logs are written to `~/.local/share/chatuino/chatuino.log`.
+</ParamField>
+
+<ParamField path="--human-readable" type="boolean" default="false">
+  Output logs in human-readable format instead of JSON.
+</ParamField>
+
+<ParamField path="--plain-auth-storage" type="boolean" default="false">
+  Store authentication tokens in plain text instead of system keyring. Use when no keyring is available. Can also be set via `CHATUINO_PLAIN_AUTH_STORAGE` environment variable.
+</ParamField>
+
+<ParamField path="--enable-profiling" type="boolean" default="false">
+  Enable Go profiling server (for development).
+</ParamField>
+
+<ParamField path="--profiling-host" type="string" default="0.0.0.0:6060">
+  Host and port for the profiling HTTP server.
+</ParamField>
+
+**Example**:
+
+```bash
+# Launch with logging enabled
+chatuino --log --human-readable
+
+# Use custom client ID
+chatuino --client-id your-client-id
+
+# Use plain text auth storage (no keyring)
+chatuino --plain-auth-storage
+```
+
+---
+
+## Account Management
+
+### chatuino account
+
+Manage Twitch accounts used by Chatuino.
+
+```bash
+chatuino account [flags]
+```
+
+**Description**: Opens an interactive TUI for managing your Twitch accounts. You can add multiple accounts, remove accounts, and set a main account.
+
+#### Flags
+
+<ParamField path="--client-id" type="string" default="jliqj1q6nmp0uh5ofangdx4iac7yd9">
+  OAuth Client-ID for authentication.
+</ParamField>
+
+<ParamField path="--api-host" type="string" default="https://chatuino.net">
+  Host of the Chatuino API for OAuth flow.
+</ParamField>
+
+**Account Operations**:
+
+- **Add Account** (`Ctrl+T`): Authenticate with Twitch and add a new account
+- **Remove Account** (`R`): Delete selected account from Chatuino
+- **Mark as Main** (`M`): Set the selected account as the main account (used for API requests)
+- **Anonymous Account**: Always available for read-only chat viewing
+
+**Example**:
+
+```bash
+# Open account management
+chatuino account
+
+# Use custom API host
+chatuino account --api-host https://custom-api.example.com
+```
+
+---
+
+## Server Mode
+
+### chatuino server
+
+Start the Chatuino server for proxying Twitch API requests.
+
+```bash
+chatuino server [flags]
+```
+
+**Description**: Starts a server responsible for proxying requests to the Twitch API that require an app access token. Useful for self-hosting the authentication and API proxy layer.
+
+#### Flags
+
+<ParamField path="--addr" type="string" default=":8080" required={false}>
+  The address the server should listen on. Can also be set via `CHATUINO_ADDR` environment variable.
+</ParamField>
+
+<ParamField path="--redirect-url" type="string" default="https://chatuino.net/auth/redirect" required={false}>
+  The URL Twitch will redirect to after authentication. Can also be set via `CHATUINO_REDIRECT_URL` environment variable.
+</ParamField>
+
+<ParamField path="--client-id" type="string" required={true}>
+  OAuth Client-ID (required). Can also be set via `CHATUINO_CLIENT_ID` environment variable.
+</ParamField>
+
+<ParamField path="--client-secret" type="string" required={true}>
+  OAuth Client-Secret (required). Can also be set via `CHATUINO_CLIENT_SECRET` environment variable.
+</ParamField>
+
+<ParamField path="--redis-addr" type="string" required={false}>
+  Redis server address (host:port). Leave empty to disable Redis caching. Can also be set via `CHATUINO_REDIS_ADDR` environment variable.
+</ParamField>
+
+<ParamField path="--redis-password" type="string" required={false}>
+  Redis password (optional). Can also be set via `CHATUINO_REDIS_PASSWORD` environment variable.
+</ParamField>
+
+<ParamField path="--redis-db" type="integer" default="0" required={false}>
+  Redis database number (0-15). Can also be set via `CHATUINO_REDIS_DB` environment variable.
+</ParamField>
+
+<ParamField path="--enable-ratelimit" type="boolean" default="false" required={false}>
+  Enable proxy rate limiting. Can also be set via `CHATUINO_PROXY_RATELIMIT` environment variable.
+</ParamField>
+
+**Example**:
+
+```bash
+# Start server on default port
+chatuino server --client-id YOUR_ID --client-secret YOUR_SECRET
+
+# Start with Redis caching
+chatuino server \
+  --client-id YOUR_ID \
+  --client-secret YOUR_SECRET \
+  --redis-addr localhost:6379 \
+  --redis-password mypassword \
+  --enable-ratelimit
+
+# Custom port and redirect URL
+chatuino server \
+  --addr :3000 \
+  --redirect-url https://myapp.com/auth \
+  --client-id YOUR_ID \
+  --client-secret YOUR_SECRET
+```
+
+---
+
+## Cache Management
+
+### chatuino cache
+
+Analyze cache data for images and message logs.
+
+```bash
+chatuino cache [flags]
+```
+
+**Description**: Displays statistics about cached emotes, badges, and message logs. Shows disk usage, number of images, and message counts per channel.
+
+**Output includes**:
+- Emote cache size and image count
+- Badge cache size and image count
+- Top channels by message count
+- Total messages logged
+
+**Example**:
+
+```bash
+# View cache statistics
+chatuino cache
+```
+
+### chatuino cache clear
+
+Delete cached data.
+
+```bash
+chatuino cache clear [flags]
+```
+
+**Description**: Remove specified cache data from disk to free up space.
+
+#### Flags
+
+<ParamField path="--emotes" type="boolean" default="false">
+  Delete emote image cache from `~/.local/share/chatuino/emote/`.
+</ParamField>
+
+<ParamField path="--badges" type="boolean" default="false">
+  Delete badge image cache from `~/.local/share/chatuino/badge/`.
+</ParamField>
+
+<ParamField path="--database" type="boolean" default="false">
+  Delete message log database (`chatuino.db`).
+</ParamField>
+
+**Example**:
+
+```bash
+# Clear all caches
+chatuino cache clear --emotes --badges --database
+
+# Clear only emote cache
+chatuino cache clear --emotes
+
+# Clear badges and database
+chatuino cache clear --badges --database
+```
+
+---
+
+## Contributors
+
+### chatuino contributors
+
+List Chatuino project contributors.
+
+```bash
+chatuino contributors
+```
+
+**Description**: Displays all contributors to the Chatuino project with their GitHub username, email, and Twitch login (if available).
+
+**Example**:
+
+```bash
+# List all contributors
+chatuino contributors
+```
+
+---
+
+## Environment Variables
+
+Chatuino supports the following environment variables:
+
+| Variable | Description | Default |
+|----------|-------------|--------|
+| `CHATUINO_CLIENT_ID` | OAuth Client-ID | `jliqj1q6nmp0uh5ofangdx4iac7yd9` |
+| `CHATUINO_API_HOST` | API server host | `https://chatuino.net` |
+| `CHATUINO_PLAIN_AUTH_STORAGE` | Use plain text auth storage | `false` |
+| `CHATUINO_ADDR` | Server listen address | `:8080` |
+| `CHATUINO_REDIRECT_URL` | OAuth redirect URL | `https://chatuino.net/auth/redirect` |
+| `CHATUINO_CLIENT_SECRET` | OAuth Client-Secret | (none) |
+| `CHATUINO_REDIS_ADDR` | Redis server address | (none) |
+| `CHATUINO_REDIS_PASSWORD` | Redis password | (none) |
+| `CHATUINO_REDIS_DB` | Redis database number | `0` |
+| `CHATUINO_PROXY_RATELIMIT` | Enable rate limiting | `false` |
+| `NO_COLOR` | Disable colors | (unset) |
+
+**Example**:
+
+```bash
+# Use environment variables
+export CHATUINO_CLIENT_ID=your-client-id
+export CHATUINO_LOG=true
+chatuino
+```
+
+---
+
+## File Locations
+
+Chatuino stores data in standard XDG directories:
+
+- **Config**: `~/.config/chatuino/`
+  - `settings.yaml` - Application settings
+  - `theme.yaml` - Color theme
+  - `keymap.yaml` - Keyboard shortcuts
+  - `state.json` - Saved session state
+  - `channel_history.json` - Channel join history
+  - `accounts.json` - Plaintext account storage (fallback)
+
+- **Data**: `~/.local/share/chatuino/`
+  - `chatuino.log` - Application logs
+  - `chatuino.db` - Message log database (SQLite)
+  - `emote/` - Cached emote images
+  - `badge/` - Cached badge images
+
+- **Keyring**: System keyring (if available)
+  - Account tokens stored securely

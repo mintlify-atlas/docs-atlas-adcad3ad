@@ -1,0 +1,593 @@
+---
+title: HTTP Server API
+description: Complete reference for Chatuino's HTTP server endpoints
+---
+
+Chatuino includes an HTTP server component that handles OAuth authentication, API proxying for anonymous users, and account management.
+
+## Server Overview
+
+The server component provides:
+- OAuth authentication flow with Twitch
+- Twitch Helix API proxying with app access tokens
+- Token refresh and revocation
+- Link redirect checking for security
+- Health monitoring endpoints
+
+## Environment Variables
+
+<ParamField path="CHATUINO_ADDR" type="string" default=":8080">
+  Server listening address (host:port)
+</ParamField>
+
+<ParamField path="CHATUINO_CLIENT_ID" type="string" required>
+  Twitch OAuth Client ID from [Twitch Dev Console](https://dev.twitch.tv/console/apps)
+</ParamField>
+
+<ParamField path="CHATUINO_CLIENT_SECRET" type="string" required>
+  Twitch OAuth Client Secret
+</ParamField>
+
+<ParamField path="CHATUINO_REDIRECT_URL" type="string" default="https://chatuino.net/auth/redirect">
+  OAuth redirect URL (must match Twitch app configuration)
+</ParamField>
+
+<ParamField path="CHATUINO_REDIS_ADDR" type="string">
+  Redis server address (host:port) for rate limiting. Leave empty to disable.
+</ParamField>
+
+<ParamField path="CHATUINO_REDIS_PASSWORD" type="string">
+  Redis password (optional)
+</ParamField>
+
+<ParamField path="CHATUINO_REDIS_DB" type="integer" default="0">
+  Redis database number (0-15)
+</ParamField>
+
+<ParamField path="CHATUINO_PROXY_RATELIMIT" type="boolean" default="false">
+  Enable rate limiting on proxy endpoints (requires Redis)
+</ParamField>
+
+## Authentication Endpoints
+
+### Start OAuth Flow
+
+```http
+GET /auth/start
+```
+
+Initiates the Twitch OAuth authorization flow. Redirects the user to Twitch's authorization page.
+
+**Flow:**
+1. Generates a random state parameter for CSRF protection
+2. Sets a `chatuino_state` cookie (5-minute expiry)
+3. Redirects to Twitch OAuth with required scopes
+
+**Scopes Requested:**
+- `chat:read`, `chat:edit` - Read and send chat messages
+- `channel:moderate` - Access moderation tools
+- `moderator:read:chat_settings` - Read chat settings
+- `moderation:read` - Read moderation data
+- `user:read:chat` - Read user chat info
+- `moderator:manage:banned_users` - Manage bans
+- `moderator:manage:unban_requests` - Manage unban requests
+- `user:read:follows` - Read user follows
+- `channel:manage:polls` - Manage polls
+- `channel:read:ads` - Read ad schedules
+- `moderator:read:followers` - Read followers
+- `clips:edit` - Create clips
+- `moderator:manage:announcements` - Send announcements
+- `channel:manage:broadcast` - Update stream info
+- `user:read:emotes` - Read user emotes
+- `moderator:manage:chat_messages` - Delete messages
+- `user:write:chat` - Send chat messages
+
+**Example:**
+
+```bash
+curl -L http://localhost:8080/auth/start
+```
+
+**Response:**
+Redirects to Twitch OAuth page.
+
+---
+
+### OAuth Redirect Handler
+
+```http
+GET /auth/redirect
+```
+
+Handles the OAuth callback from Twitch after user authorization.
+
+<ParamField query="code" type="string" required>
+  Authorization code from Twitch
+</ParamField>
+
+<ParamField query="state" type="string" required>
+  CSRF protection state parameter (must match cookie)
+</ParamField>
+
+<ParamField query="scope" type="string" required>
+  Space-separated list of granted scopes
+</ParamField>
+
+**Flow:**
+1. Validates state parameter against cookie
+2. Verifies all required scopes were granted
+3. Exchanges authorization code for access/refresh tokens
+4. Returns tokens in Chatuino format
+
+**Response:**
+
+<ResponseField name="tokens" type="string">
+  Access token and refresh token in format: `{access_token}%{refresh_token}`
+</ResponseField>
+
+**Example Response:**
+```
+Paste this in Chatuinos account prompt:
+abcdef123456%ghijkl789012
+```
+
+**Error Responses:**
+- `400` - Missing/invalid state, scope mismatch, or authorization denied
+- `500` - Token exchange failed
+
+---
+
+### Refresh Access Token
+
+```http
+POST /auth/refresh
+```
+
+Refreshes an expired access token using a refresh token.
+
+**Headers:**
+
+<ParamField header="Authorization" type="string" required>
+  Format: `Bearer {refresh_token}`
+</ParamField>
+
+**Example:**
+
+```bash
+curl -X POST http://localhost:8080/auth/refresh \
+  -H "Authorization: Bearer your_refresh_token_here"
+```
+
+**Response:**
+
+<ResponseField name="access_token" type="string">
+  New access token
+</ResponseField>
+
+<ResponseField name="refresh_token" type="string">
+  New refresh token (Twitch rotates refresh tokens)
+</ResponseField>
+
+<ResponseField name="expires_in" type="integer">
+  Token expiration time in seconds
+</ResponseField>
+
+<ResponseField name="token_type" type="string">
+  Token type (always "bearer")
+</ResponseField>
+
+**Example Response:**
+```json
+{
+  "access_token": "new_access_token_here",
+  "refresh_token": "new_refresh_token_here",
+  "expires_in": 14551,
+  "token_type": "bearer"
+}
+```
+
+**Error Responses:**
+- `400` - Missing or malformed Authorization header
+- `401` - Invalid refresh token
+
+---
+
+### Revoke Token
+
+```http
+POST /auth/revoke
+```
+
+Revokes an access or refresh token, invalidating it immediately.
+
+**Headers:**
+
+<ParamField header="Authorization" type="string" required>
+  Format: `Bearer {token_to_revoke}`
+</ParamField>
+
+**Example:**
+
+```bash
+curl -X POST http://localhost:8080/auth/revoke \
+  -H "Authorization: Bearer token_to_revoke"
+```
+
+**Response:**
+- `200` - Token successfully revoked
+- `400` - Missing or malformed Authorization header
+
+---
+
+## Twitch API Proxy
+
+The `/ttv/*` endpoints proxy requests to Twitch Helix API with automatic authentication using app access tokens.
+
+### Features
+
+- **Automatic Authentication**: Injects app access token and Client-ID headers
+- **Token Refresh**: Automatically refreshes expired tokens on 401 responses
+- **Rate Limiting**: Optional per-IP rate limiting (100 requests/minute)
+- **Allowlist**: Only allows specific read-only endpoints
+- **Security**: Prevents access to private/write endpoints
+
+### Proxy Request
+
+```http
+GET /ttv/{helix_path}
+```
+
+Proxies GET requests to `https://api.twitch.tv/helix/{helix_path}`.
+
+**Allowed Endpoints:**
+
+| Path | Description |
+|------|-------------|
+| `/ttv/chat/emotes/global` | Get global emotes |
+| `/ttv/chat/emotes` | Get channel/emote set emotes |
+| `/ttv/streams` | Get stream information |
+| `/ttv/users` | Get user information |
+| `/ttv/chat/settings` | Get chat settings |
+| `/ttv/chat/badges/global` | Get global badges |
+| `/ttv/chat/badges` | Get channel badges |
+
+**Example - Get Global Emotes:**
+
+```bash
+curl http://localhost:8080/ttv/chat/emotes/global
+```
+
+**Example - Get User Info:**
+
+```bash
+curl "http://localhost:8080/ttv/users?login=shroud"
+```
+
+**Example - Get Stream Info:**
+
+```bash
+curl "http://localhost:8080/ttv/streams?user_login=shroud"
+```
+
+**Response:**
+
+Returns the same response as Twitch Helix API.
+
+**Error Responses:**
+- `403` - Endpoint not in allowlist
+- `405` - Method not allowed (only GET supported)
+- `429` - Rate limit exceeded
+- `502` - Proxy request to Twitch failed
+
+**Rate Limit Headers:**
+
+When rate limited (429), response includes:
+
+<ResponseField name="Ratelimit-Reset" type="string">
+  Unix timestamp when the rate limit resets
+</ResponseField>
+
+---
+
+## Utility Endpoints
+
+### Link Redirect Checker
+
+```http
+GET /proxy/link_check
+```
+
+Securely checks where a URL redirects, preventing SSRF attacks.
+
+<ParamField query="target" type="string" required>
+  URL to check for redirects
+</ParamField>
+
+**Security Features:**
+- Blocks private/local IP addresses (127.0.0.1, 10.x.x.x, 192.168.x.x, etc.)
+- Blocks cloud metadata endpoints (169.254.169.254)
+- Only allows HTTP/HTTPS schemes
+- Limits redirect chain to 10 hops
+- 10-second timeout per request
+
+**Example:**
+
+```bash
+curl "http://localhost:8080/proxy/link_check?target=https://bit.ly/example"
+```
+
+**Response Headers:**
+
+<ResponseField name="X-Remote-Status-Code" type="string">
+  HTTP status code of the final destination
+</ResponseField>
+
+<ResponseField name="X-Remote-Content-Type" type="string">
+  Content-Type of the final destination
+</ResponseField>
+
+<ResponseField name="X-Visited-URLs" type="string">
+  URL-encoded comma-separated list of redirect chain
+</ResponseField>
+
+**Example Response:**
+```
+X-Remote-Status-Code: 200
+X-Remote-Content-Type: text/html
+X-Visited-URLs: https%3A%2F%2Fexample.com
+```
+
+**Error Responses:**
+- `400` - Missing target, invalid URL, or suspicious URL
+- `502` - Failed to fetch target URL
+
+---
+
+### Health Check
+
+```http
+GET /internal/health
+GET /internal/ready
+```
+
+Health and readiness endpoints for monitoring.
+
+**Example:**
+
+```bash
+curl http://localhost:8080/internal/health
+```
+
+**Response:**
+```
+UP
+```
+
+**Status Code:**
+- `200` - Server is healthy
+
+---
+
+### Version
+
+```http
+GET /version
+```
+
+Returns the server version.
+
+**Example:**
+
+```bash
+curl http://localhost:8080/version
+```
+
+**Response:**
+
+<ResponseField name="version" type="string">
+  Chatuino version string
+</ResponseField>
+
+**Example Response:**
+```json
+{
+  "version": "v0.2.0"
+}
+```
+
+---
+
+### Install Script
+
+```http
+GET /install
+```
+
+Redirects to the Chatuino installation script.
+
+**Example:**
+
+```bash
+curl -L http://localhost:8080/install | sh
+```
+
+**Response:**
+Redirects to: `https://raw.githubusercontent.com/julez-dev/chatuino/main/install/install.sh`
+
+---
+
+## Rate Limiting
+
+When `CHATUINO_PROXY_RATELIMIT` is enabled, the server applies rate limiting to `/ttv/*` endpoints.
+
+### Configuration
+
+- **Algorithm**: Sliding window (Redis sorted sets)
+- **Limit**: 100 requests per minute per IP
+- **Burst**: 100 requests
+- **Window**: 60 seconds
+
+### Client IP Detection
+
+The server extracts client IP from:
+1. `X-Forwarded-For` header (first IP in list)
+2. Direct connection IP (`RemoteAddr`)
+
+<Note>
+  When behind a reverse proxy, ensure the proxy sets `X-Forwarded-For` and strips client-provided headers to prevent IP spoofing.
+</Note>
+
+### Rate Limit Response
+
+When rate limited, the server returns:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Ratelimit-Reset: 1735689660
+
+rate limit exceeded
+```
+
+Clients should wait until the `Ratelimit-Reset` timestamp (Unix time) before retrying.
+
+### Fail-Open Behavior
+
+If Redis is unavailable, the server allows requests through (fails open) to maintain availability.
+
+---
+
+## Running the Server
+
+### Binary
+
+```bash
+export CHATUINO_CLIENT_ID=your_client_id
+export CHATUINO_CLIENT_SECRET=your_client_secret
+
+chatuino --log server \
+  --addr=:8080 \
+  --redirect-url=http://localhost:8080/auth/redirect
+```
+
+### Docker
+
+```bash
+docker run -d \
+  -e CHATUINO_CLIENT_ID=your_client_id \
+  -e CHATUINO_CLIENT_SECRET=your_client_secret \
+  -e CHATUINO_REDIRECT_URL=http://localhost:8080/auth/redirect \
+  -p 8080:8080 \
+  ghcr.io/julez-dev/chatuino:latest --log server
+```
+
+### With Redis Rate Limiting
+
+```bash
+export CHATUINO_CLIENT_ID=your_client_id
+export CHATUINO_CLIENT_SECRET=your_client_secret
+export CHATUINO_REDIS_ADDR=localhost:6379
+export CHATUINO_PROXY_RATELIMIT=true
+
+chatuino --log server --addr=:8080
+```
+
+---
+
+## Client Configuration
+
+Configure the Chatuino client to use your self-hosted server:
+
+```bash
+export CHATUINO_API_HOST=http://localhost:8080
+chatuino
+```
+
+See [Self-Hosting Guide](/advanced/self-hosting) for complete setup instructions.
+
+---
+
+## Security Considerations
+
+### OAuth State Validation
+
+The server uses CSRF protection with random state parameters stored in HTTP-only cookies.
+
+### Token Storage
+
+Tokens are never logged or stored server-side. The server only:
+- Exchanges authorization codes for tokens (returned to client)
+- Proxies refresh/revoke requests to Twitch
+
+### SSRF Prevention
+
+The link checker blocks:
+- Private IP ranges (RFC 1918)
+- Loopback addresses
+- Link-local addresses
+- Cloud metadata endpoints
+- Non-HTTP(S) schemes
+
+### API Allowlist
+
+Only read-only Twitch Helix endpoints are proxied. Write operations require user authentication through the client.
+
+### Rate Limiting
+
+Per-IP rate limiting prevents abuse of the anonymous API proxy.
+
+---
+
+## Error Handling
+
+### Authentication Errors
+
+| Status | Description | Action |
+|--------|-------------|--------|
+| 400 | Invalid request | Check request parameters |
+| 401 | Invalid/expired token | Refresh or re-authenticate |
+| 403 | Forbidden endpoint | Endpoint not in allowlist |
+
+### Proxy Errors
+
+| Status | Description | Action |
+|--------|-------------|--------|
+| 405 | Method not allowed | Use GET for proxy requests |
+| 429 | Rate limit exceeded | Wait until `Ratelimit-Reset` time |
+| 502 | Bad gateway | Twitch API unavailable, retry later |
+
+### Server Errors
+
+| Status | Description | Action |
+|--------|-------------|--------|
+| 500 | Internal server error | Check server logs |
+| 503 | Service unavailable | Server is shutting down |
+
+---
+
+## API Reference
+
+### Base URL
+
+```
+http://localhost:8080
+```
+
+Replace with your server's address.
+
+### Content Types
+
+- **Authentication endpoints**: `application/x-www-form-urlencoded`
+- **Proxy endpoints**: Varies (typically `application/json`)
+- **Utility endpoints**: `text/plain` or `application/json`
+
+### Timeouts
+
+- **Read timeout**: 15 seconds
+- **Write timeout**: 15 seconds
+- **Idle timeout**: 60 seconds
+- **Max header size**: 2 KB
+- **Link check timeout**: 10 seconds
+
+### Shutdown
+
+The server implements graceful shutdown with a 15-second timeout for in-flight requests.

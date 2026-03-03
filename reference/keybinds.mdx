@@ -1,0 +1,282 @@
+---
+title: Keyboard Shortcuts
+description: Complete keyboard shortcut reference for Chatuino
+---
+
+Chatuino provides extensive keyboard shortcuts for efficient navigation and control. Press `?` while in the application to view the built-in help screen.
+
+## General Navigation
+
+| Key | Action | Context |
+|-----|--------|--------|
+| `↑` / `k` | Move up | Lists, chat history |
+| `↓` / `j` | Move down | Lists, chat history |
+| `Esc` | Exit mode / Cancel | All modes |
+| `Enter` | Confirm / Select | All contexts |
+| `?` | Show help screen | Main screen |
+| `Ctrl+C` | Quit application | Any screen |
+
+---
+
+## Tab Management
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `Ctrl+T` | New tab | Open tab creation dialog |
+| `Ctrl+Q` | Close tab | Close current tab |
+| `Ctrl+W` | Close tab | Alternative close shortcut |
+| `Tab` | Next tab | Switch to next tab |
+| `Shift+Tab` | Previous tab | Switch to previous tab |
+| `Ctrl+J` | Quick join | Quick join channel dialog |
+
+---
+
+## Chat Window
+
+These shortcuts work when the chat window is focused (not in insert mode).
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `i` / `I` | Insert mode | Enable message input |
+| `/` | Search mode | Start searching messages |
+| `Ctrl+L` | Inspect mode | Open user inspection with fuzzy search |
+| `t` | Go to top | Jump to first message |
+| `b` | Go to bottom | Jump to latest message |
+| `↑` / `k` | Previous message | Navigate up in chat |
+| `↓` / `j` | Next message | Navigate down in chat |
+| `Alt+C` | Copy message | Copy selected message to input |
+| `Alt+T` | Quick timeout | Fill timeout command for selected user |
+| `Ctrl+P` | Chat popup | Open chat in browser |
+| `Ctrl+B` | Channel page | Open channel in browser |
+| `Ctrl+Alt+C` | Dump chat | Save chat to file (debug) |
+
+---
+
+## Insert Mode
+
+These shortcuts are available when composing a message.
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `Esc` | Exit insert mode | Return to chat window |
+| `Enter` | Send message | Send and exit insert mode |
+| `Alt+Enter` | Send and stay | Send message but stay in insert mode |
+| `Tab` | Accept suggestion | Accept autocomplete suggestion |
+| `Shift+Tab` | Previous suggestion | Navigate backwards through suggestions |
+| `↑` | Previous in history | Navigate input history (when empty) |
+| `↓` | Next in history | Navigate input history (when empty) |
+| `Ctrl+U` | Clear line | Delete entire input line |
+| `Ctrl+W` | Delete word | Delete word before cursor |
+
+---
+
+## Search Mode
+
+Active when searching in the chat window.
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `Esc` | Exit search | Clear filter and return to normal view |
+| `Enter` | Keep selection | Exit search but keep current selection |
+| `↑` / `k` | Previous result | Navigate to previous match |
+| `↓` / `j` | Next result | Navigate to next match |
+
+**Search syntax**:
+- `hello` - Search message content and usernames
+- `content:term` - Search only message content
+- `user:term` - Search only usernames
+- `badge:name` - Filter by badge (e.g., `badge:moderator`)
+- `is:mod` - Filter by user type (`mod`, `sub`, `vip`, `first`)
+- `/pattern/` - Regular expression search
+- `regex:pattern` - Alternative regex syntax
+- `-filter` - Negate any filter
+- `"phrase"` - Match exact phrase with spaces
+
+---
+
+## User Inspect Mode
+
+Active when inspecting a user's chat history.
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `Esc` | Exit inspect | Return to chat window |
+| `i` / `I` | Insert mode | Enable message input (while inspecting) |
+| `↑` / `k` | Previous message | Navigate user's messages |
+| `↓` / `j` | Next message | Navigate user's messages |
+| `t` | Go to top | Jump to first message |
+| `b` | Go to bottom | Jump to latest message |
+
+---
+
+## Account Management
+
+These shortcuts work in the account management screen.
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `Ctrl+T` | Add account | Start OAuth flow to add account |
+| `r` | Remove account | Delete selected account |
+| `m` | Mark as main | Set selected account as main |
+| `↑` / `k` | Previous account | Navigate up |
+| `↓` / `j` | Next account | Navigate down |
+| `Esc` | Exit | Return to previous screen |
+
+---
+
+## Emote Overview
+
+Active when viewing the emote overlay (`/emotes` command).
+
+| Key | Action | Description |
+|-----|--------|-------------|
+| `Esc` | Close overlay | Return to chat |
+| `↑` / `k` | Scroll up | Navigate emote list |
+| `↓` / `j` | Scroll down | Navigate emote list |
+
+---
+
+## Customizing Keybinds
+
+Keybinds are fully customizable via `~/.config/chatuino/keymap.yaml`. The file is created with defaults on first run.
+
+**Example keymap.yaml**:
+
+```yaml
+# General
+up: [up, k]
+down: [down, j]
+escape: [esc]
+confirm: [enter]
+help: ["?"]
+
+# Application
+quit: [ctrl+c]
+create: [ctrl+t]
+close_tab: [ctrl+q, ctrl+w]
+
+# Chat
+insert_mode: [i, I]
+inspect_mode: [ctrl+l]
+search_mode: ["/"]
+go_to_top: [t]
+go_to_bottom: [b]
+copy_message: [alt+c]
+quick_timeout: [alt+t]
+quick_sent: [alt+enter]
+
+# Tab navigation
+next: [tab]
+previous: [shift+tab]
+
+# Quick actions
+quick_join: [ctrl+j]
+chat_pop_up: [ctrl+p]
+channel_pop_up: [ctrl+b]
+
+# Account management
+mark_leader: [m]
+remove: [r]
+
+# Debug
+dump_screen: [ctrl+alt+d]
+dump_chat: [ctrl+alt+c]
+```
+
+**Notes**:
+- Each key can have multiple bindings (e.g., `[up, k]`)
+- Use lowercase for letter keys
+- Special keys: `ctrl+`, `alt+`, `shift+`
+- Key names: `enter`, `esc`, `tab`, `space`, `backspace`, `delete`
+- Arrow keys: `up`, `down`, `left`, `right`
+- Function keys: `f1` through `f12`
+
+---
+
+## Context-Specific Key Behavior
+
+### Tab vs Shift+Tab
+
+- **In lists**: Navigate items (next/previous)
+- **In input**: Accept/navigate autocomplete suggestions
+- **In main screen**: Switch between tabs
+
+### Arrow Keys vs Vim Keys
+
+- Both work identically: `↑/k` (up), `↓/j` (down)
+- Vim keys useful for staying on home row
+- Arrow keys work in all contexts including input
+
+### Escape Key
+
+- **Insert mode**: Exit to chat window
+- **Search mode**: Clear search and return to normal view
+- **User inspect**: Return to chat window
+- **Emote overlay**: Close overlay
+- **Dialogs**: Cancel and return to previous screen
+
+### Enter Key
+
+- **Insert mode**: Send message and exit insert mode
+- **Search mode**: Keep selection and exit search
+- **Lists**: Select item
+- **Dialogs**: Confirm action
+
+---
+
+## Special Key Combinations
+
+### Message Input Shortcuts
+
+| Combination | Action | Context |
+|-------------|--------|--------|
+| `Alt+Enter` | Send and stay in insert mode | Insert mode |
+| `Alt+C` | Copy selected message to input | Chat window |
+| `Alt+T` | Quick timeout (fills `/timeout user 600`) | Chat window |
+
+### Tab Management
+
+| Combination | Action | Context |
+|-------------|--------|--------|
+| `Ctrl+T` | Open new tab dialog | Any screen |
+| `Ctrl+Q` / `Ctrl+W` | Close current tab | Any screen |
+| `Ctrl+J` | Quick join channel | Main screen |
+
+### Browser Integration
+
+| Combination | Action | Context |
+|-------------|--------|--------|
+| `Ctrl+P` | Open chat popup in browser | Chat window |
+| `Ctrl+B` | Open channel page in browser | Chat window |
+
+### Debug Commands
+
+| Combination | Action | Context |
+|-------------|--------|--------|
+| `Ctrl+Alt+C` | Dump chat to file | Chat window |
+| `Ctrl+Alt+D` | Dump screen state | Various screens |
+
+---
+
+## Tips
+
+- Press `?` anytime to view the built-in help screen with all keybinds
+- Most navigation keys work consistently across different screens
+- `Esc` is your universal "go back" / "cancel" key
+- Vim-style `hjkl` navigation is supported where appropriate
+- Custom keybinds in `keymap.yaml` are loaded on startup
+- Restart Chatuino after modifying keybinds to apply changes
+
+---
+
+## Default Keymap File Location
+
+The keymap configuration file is located at:
+
+```
+~/.config/chatuino/keymap.yaml
+```
+
+(The config directory may vary depending on your OS - check `$XDG_CONFIG_HOME`)
+
+If the file doesn't exist, Chatuino creates it with defaults on first run.

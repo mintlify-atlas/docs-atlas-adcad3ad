@@ -1,0 +1,229 @@
+---
+title: Message Search
+description: Advanced search syntax and patterns for filtering chat messages
+---
+
+Chatuino provides powerful message search capabilities with support for filters, regex patterns, and negation. Press `/` while viewing chat to open the search interface.
+
+## Basic Search
+
+By default, typing a term searches both message content and usernames:
+
+```
+hello
+```
+
+This will match any message containing "hello" or any username containing "hello".
+
+Navigate results with arrow keys, press Enter to jump to a match, or Escape to cancel.
+
+## Search Filters
+
+Use prefixes to target specific fields or apply advanced filters:
+
+| Filter | Description | Example |
+|--------|-------------|----------|
+| `hello` | Message or username contains "hello" | `hello` |
+| `content:term` | Message content contains term | `content:GG` |
+| `user:term` | Username contains term | `user:julez` |
+| `badge:name` | User has badge | `badge:moderator` |
+| `is:mod` | Moderator messages only | `is:mod` |
+| `is:sub` | Subscriber messages only | `is:sub` |
+| `is:vip` | VIP messages only | `is:vip` |
+| `is:first` | First-time chatter messages only | `is:first` |
+| `/pattern/` | Regex on content and username | `/^!\w+/` |
+| `regex:pattern` | Regex on content and username | `regex:error.*failed` |
+| `user:/pattern/` | Regex scoped to username only | `user:/bot$/` |
+| `content:/pattern/` | Regex scoped to content only | `content:/^!\w+/` |
+| `-filter` | Negate any filter | `-user:nightbot` |
+| `"quoted value"` | Match a phrase with spaces | `"good game"` |
+
+### Filter Aliases
+
+- `msg:` is an alias for `content:`
+- `from:` is an alias for `user:`
+
+## Combining Filters
+
+Multiple filters are combined with AND logic. All filters must match for a message to appear in results.
+
+### Examples
+
+**Find messages from a specific user containing a term:**
+```
+user:julez content:GG
+```
+
+**Find subscriber messages containing a phrase:**
+```
+is:sub "good game"
+```
+
+**Find moderator messages from a specific user:**
+```
+is:mod user:julez
+```
+
+**Find messages with a specific badge containing a term:**
+```
+badge:moderator content:timeout
+```
+
+## Negation
+
+Use the `-` prefix to negate any filter. This excludes messages that match the filter.
+
+### Examples
+
+**Exclude bot messages:**
+```
+-user:nightbot
+```
+
+**Find messages not from moderators:**
+```
+-is:mod
+```
+
+**Exclude specific terms:**
+```
+-content:spam
+```
+
+**Combine negation with other filters:**
+```
+user:julez -content:GG
+```
+
+This finds messages from "julez" that don't contain "GG".
+
+## Regex Patterns
+
+Chatuino supports full regex syntax for advanced pattern matching.
+
+### Basic Regex
+
+Wrap patterns in forward slashes or use the `regex:` prefix:
+
+```
+/pattern/
+regex:pattern
+```
+
+### Scoped Regex
+
+Scope regex to specific fields:
+
+**Username only:**
+```
+user:/^bot_\w+$/
+```
+
+**Content only:**
+```
+content:/^![a-z]+/
+```
+
+### Regex Examples
+
+**Find commands (messages starting with !):**
+```
+content:/^!\w+/
+```
+
+**Find messages with URLs:**
+```
+/https?:\/\//
+```
+
+**Find messages with emotes (all caps):**
+```
+/\b[A-Z]{4,}\b/
+```
+
+**Find bot usernames:**
+```
+user:/bot$/i
+```
+
+**Find messages with numbers:**
+```
+content:/\d+/
+```
+
+**Find mentions:**
+```
+/@\w+/
+```
+
+## Advanced Combinations
+
+### Find bot commands from subscribers
+```
+is:sub content:/^!\w+/
+```
+
+### Find non-moderator messages containing links
+```
+-is:mod /https?:\/\//
+```
+
+### Find messages from users with specific badges, excluding bots
+```
+badge:subscriber -user:/bot$/
+```
+
+### Find first-time chatters' messages containing emotes
+```
+is:first /\b[A-Z]{4,}\b/
+```
+
+## Quoted Phrases
+
+Use quotes to search for multi-word phrases:
+
+```
+"good game"
+"thanks for the raid"
+"welcome to the stream"
+```
+
+Quoted phrases match the exact sequence of words with spaces.
+
+## Badge Filters
+
+Search for messages from users with specific badges:
+
+```
+badge:moderator
+badge:subscriber
+badge:vip
+badge:broadcaster
+badge:staff
+badge:partner
+```
+
+<Note>
+Badge names must match Twitch's badge identifiers exactly.
+</Note>
+
+## Tips and Best Practices
+
+- **Start simple**: Begin with basic filters and add complexity as needed
+- **Use negation**: Exclude noise like bot messages with `-user:nightbot`
+- **Combine filters**: Narrow results by combining multiple filters
+- **Test regex**: Use simple regex patterns first, then add complexity
+- **Case sensitivity**: Most filters are case-insensitive by default
+- **Escape special characters**: Use `\` to escape regex special characters
+
+## Performance Considerations
+
+<Warning>
+Chatuino only searches messages you've seen. Enable [chat logging](/advanced/chat-logging) to search your complete chat history.
+</Warning>
+
+Complex regex patterns may take longer to process on large chat buffers. For best performance:
+
+- Use specific filters to narrow results before applying regex
+- Avoid overly broad patterns like `.*`
+- Consider enabling chat logging for persistent search history

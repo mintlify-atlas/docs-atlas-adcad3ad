@@ -1,80 +1,399 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get started with Chatuino in minutes
 ---
 
-## Get started in three steps
+This guide will walk you through setting up Chatuino and joining your first Twitch chat.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Make sure Chatuino is installed on your system:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+```bash
+chatuino --version
+```
+
+If you haven't installed Chatuino yet, check out the [installation guide](/installation).
+
+## Step 1: Add Your Twitch Account
+
+Before you can chat, you need to authenticate with Twitch:
+
+```bash
+chatuino account
+```
+
+This launches the account management interface:
+
+<img
+  src="/images/account-ui.png"
+  alt="Chatuino Account Manager"
+  style={{ borderRadius: '0.5rem' }}
+/>
+
+<Steps>
+  <Step title="Start Authentication">
+    In the account manager, press the key to add a new account (typically `a` for "add").
+  </Step>
+  
+  <Step title="Get Your Token">
+    Chatuino will prompt you to visit:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    ```
+    https://chatuino.net/auth/start
+    ```
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+    Open this URL in your browser and authorize Chatuino with your Twitch account.
+  </Step>
+  
+  <Step title="Paste the Token">
+    After authorizing, you'll receive a token. Copy it and paste it into the Chatuino account manager.
+  </Step>
+  
+  <Step title="Set as Main (Optional)">
+    You can mark an account as your "main" account, which will be used for API requests and emote fetching.
+  </Step>
+</Steps>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Chatuino stores authentication tokens securely in your system keyring (Linux/macOS) or encrypted storage.
+  
+  If you prefer plain text storage or don't have a keyring available, use the `--plain-auth-storage` flag:
+  ```bash
+  chatuino account --plain-auth-storage
+  ```
 </Note>
+
+### Anonymous Mode
+
+You can also use Chatuino without an account to lurk in channels anonymously:
+
+```bash
+chatuino
+```
+
+Then create a tab and join a channel - you'll be able to view chat but not send messages.
+
+## Step 2: Launch Chatuino
+
+Start the application:
+
+```bash
+chatuino
+```
+
+On first launch, you'll see an empty interface. Chatuino saves your session state, so next time it will restore your open tabs.
+
+## Step 3: Join a Channel
+
+Create your first tab and join a Twitch channel:
+
+<Steps>
+  <Step title="Create a Tab">
+    Press `Ctrl+T` to create a new tab.
+  </Step>
+  
+  <Step title="Select Tab Type">
+    Choose **Channel** tab type (the default) and press Enter.
+  </Step>
+  
+  <Step title="Enter Channel Name">
+    Type the name of the Twitch channel you want to join (e.g., `xqc`, `sodapoppin`, `shroud`).
+    
+    <Note>
+      Chatuino provides auto-completion for channel names as you type.
+    </Note>
+  </Step>
+  
+  <Step title="Select Account">
+    If you have multiple accounts, select which account to use for this channel.
+  </Step>
+</Steps>
+
+You're now connected to the channel and will see messages flowing in!
+
+<img
+  src="/images/chat-view.png"
+  alt="Chatuino chat interface"
+  style={{ borderRadius: '0.5rem' }}
+/>
+
+## Step 4: Send Your First Message
+
+<Steps>
+  <Step title="Enter Insert Mode">
+    Press `i` to enter insert mode (similar to Vim).
+  </Step>
+  
+  <Step title="Type Your Message">
+    Type your message in the input field at the bottom.
+    
+    <Note>
+      Use `Tab` to auto-complete emotes and usernames as you type.
+    </Note>
+  </Step>
+  
+  <Step title="Send">
+    Press `Enter` to send your message.
+    
+    <Tip>
+      Press `Alt+Enter` to send the message while keeping the text in the input field (useful for repeated messages).
+    </Tip>
+  </Step>
+  
+  <Step title="Exit Insert Mode">
+    Press `Escape` to exit insert mode and return to navigation mode.
+  </Step>
+</Steps>
+
+## Essential Keybinds
+
+<AccordionGroup>
+  <Accordion title="Navigation" icon="arrows-up-down">
+    - `Ctrl+T` - Create a new tab
+    - `Ctrl+W` - Close current tab
+    - `Tab` / `Shift+Tab` - Switch between tabs
+    - `j` / `k` - Scroll up/down (or arrow keys)
+    - `t` - Jump to top of chat
+    - `b` - Jump to bottom of chat
+  </Accordion>
+  
+  <Accordion title="Chat" icon="comment">
+    - `i` - Enter insert mode (to type messages)
+    - `Escape` - Exit insert mode
+    - `Enter` - Send message
+    - `Alt+Enter` - Send message and keep text in input
+    - `Alt+C` - Copy selected message to input
+  </Accordion>
+  
+  <Accordion title="Search" icon="magnifying-glass">
+    - `/` - Start message search
+    - `n` / `N` - Next/previous search result
+    - `Enter` - Jump to selected result
+    - `Escape` - Exit search
+  </Accordion>
+  
+  <Accordion title="User Inspection" icon="user-magnifying-glass">
+    - `Ctrl+L` - Open user inspector
+    - `/inspect <username>` - Inspect specific user
+  </Accordion>
+  
+  <Accordion title="Help" icon="circle-question">
+    - `?` - Show all keybinds
+    - `Ctrl+C` - Quit application
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  All keybinds are customizable! See the [keybinds configuration](/configuration/keybindings) for details.
+</Tip>
+
+## Tab Types
+
+Chatuino offers three types of tabs:
+
+<CardGroup cols={3}>
+  <Card title="Channel" icon="tv">
+    Join a specific Twitch channel's chat
+  </Card>
+  <Card title="Mention" icon="at">
+    See all messages mentioning you across all channels
+  </Card>
+  <Card title="Live Notification" icon="bell">
+    Get notified when channels go live or offline
+  </Card>
+</CardGroup>
+
+To create a Mention or Live Notification tab, press `Ctrl+T` and select the appropriate tab type.
+
+## Common Commands
+
+Chatuino supports all standard Twitch chat commands:
+
+```bash
+/timeout <user> <duration> <reason>
+/ban <user> <reason>
+/unban <user>
+/clear
+/mods
+/vips
+```
+
+### Local Commands
+
+Chatuino also has local-only commands that filter chat on your end:
+
+```bash
+/localsubscribers          # Only show messages from subscribers
+/uniqueonly               # Hide duplicate messages
+/inspect <username>       # Open user inspector
+```
+
+## Search Syntax
+
+Press `/` to search chat with powerful filters:
+
+<ParamField path="hello" type="string">
+  Search message content or username for "hello"
+</ParamField>
+
+<ParamField path="content:term" type="string">
+  Search only message content
+</ParamField>
+
+<ParamField path="user:term" type="string">
+  Search only usernames
+</ParamField>
+
+<ParamField path="badge:name" type="string">
+  Filter by user badge (e.g., `badge:moderator`, `badge:subscriber`)
+</ParamField>
+
+<ParamField path="is:mod" type="string">
+  Filter by user type (`mod`, `sub`, `vip`, `first`)
+</ParamField>
+
+<ParamField path="/pattern/" type="regex">
+  Use regex to search content and username
+</ParamField>
+
+<ParamField path="-filter" type="string">
+  Negate any filter (e.g., `-user:nightbot`)
+</ParamField>
+
+Example searches:
+
+```
+user:julez content:GG is:sub       # Messages from subscriber "julez" containing "GG"
+content:/POG+/ -user:bot           # Messages with "POG" or "POGGERS", excluding bots
+badge:moderator is:first           # First-time messages from moderators
+```
+
+<img
+  src="/images/message-search.png"
+  alt="Message search interface"
+  style={{ borderRadius: '0.5rem' }}
+/>
+
+## Configuration Files
+
+Chatuino stores configuration in `$XDG_CONFIG_DIR/chatuino/` (typically `~/.config/chatuino/`):
+
+- `accounts.json` - Account information (or system keyring)
+- `settings.yaml` - User preferences and settings
+- `theme.yaml` - Color theme configuration
+- `keymap.yaml` - Custom keybindings
+- `app-state.json` - Session state (open tabs)
+- `channel-history.json` - Recently joined channels
+
+### Enable Chat Logging
+
+To save all chat messages locally for user inspection:
+
+```yaml settings.yaml
+moderation:
+  store_chat_logs: true
+  logs_channel_include: []  # Leave empty to log all channels
+  logs_channel_exclude: []  # Optionally exclude specific channels
+```
+
+Messages are stored in `$XDG_DATA_HOME/chatuino/chatuino.db` (SQLite database).
+
+## Advanced Features
+
+<CardGroup cols={2}>
+  <Card title="User Inspection" icon="user-magnifying-glass" href="/usage/user-inspection">
+    View chat history and details for any user
+  </Card>
+  <Card title="Emote Configuration" icon="face-smile" href="/usage/emotes">
+    Enable graphical emotes in Kitty/Ghostty terminals
+  </Card>
+  <Card title="Custom Commands" icon="code" href="/configuration/custom-commands">
+    Create commands with templating support
+  </Card>
+  <Card title="Self-Hosting" icon="server" href="/advanced/self-hosting">
+    Run your own Chatuino authentication server
+  </Card>
+</CardGroup>
+
+## Tips & Tricks
+
+<Tip>
+  **Multiple Accounts**: You can add multiple Twitch accounts and switch between them per tab. Great for moderating multiple channels or managing alt accounts.
+</Tip>
+
+<Tip>
+  **Session Persistence**: Chatuino automatically saves your open tabs when you exit. Next time you launch, all your channels will be restored.
+</Tip>
+
+<Tip>
+  **Moderator Tools**: If you're a moderator, use the quick timeout shortcuts and moderator commands to manage chat efficiently.
+</Tip>
+
+<Tip>
+  **Emote Overlay**: Press the appropriate keybind (check `?` for help) to view all available emotes in the current channel.
+</Tip>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Can't send messages">
+    Make sure you:
+    1. Added and authenticated an account with `chatuino account`
+    2. Selected that account when joining the channel
+    3. Are in insert mode (press `i`)
+  </Accordion>
+  
+  <Accordion title="Emotes not rendering">
+    Text emotes should work in any terminal. For graphical emotes:
+    
+    1. Use Kitty or Ghostty terminal
+    2. Enable in settings: `chat.graphic_emotes: true`
+    3. Restart Chatuino
+    
+    See [emote configuration](/usage/emotes) for details.
+  </Accordion>
+  
+  <Accordion title="Connection issues">
+    If you're having trouble connecting to Twitch:
+    
+    1. Check your internet connection
+    2. Verify your authentication token is valid: `chatuino account`
+    3. Try re-authenticating by removing and re-adding your account
+    4. Check logs with `chatuino --log --human-readable`
+  </Accordion>
+  
+  <Accordion title="Commands not working">
+    Remember:
+    - Use `/` prefix for commands (e.g., `/timeout user 600`)
+    - Some commands require moderator permissions
+    - Local commands (like `/localsubscribers`) only affect your view
+  </Accordion>
+</AccordionGroup>
+
+## Enable Logging
+
+For debugging or to track application behavior:
+
+```bash
+# Log to stderr with human-readable format
+chatuino --log --human-readable
+
+# Log to file
+chatuino --log --log-to-file
+
+# Log file location: $XDG_DATA_HOME/chatuino/chatuino.log
+```
+
+## Get Help
+
+Press `?` at any time within Chatuino to see all available keybinds and commands.
+
+<CardGroup cols={2}>
+  <Card title="Configuration Guide" icon="gear" href="/configuration/settings">
+    Explore all configuration options
+  </Card>
+  <Card title="GitHub Issues" icon="github" href="https://github.com/julez-dev/chatuino/issues">
+    Report bugs or request features
+  </Card>
+</CardGroup>

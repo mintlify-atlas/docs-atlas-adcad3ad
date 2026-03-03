@@ -1,0 +1,274 @@
+---
+title: Chat Logging
+description: Configure SQLite logging to persist chat messages
+---
+
+Chatuino can store all chat messages in a local SQLite database, allowing you to maintain a complete log of all chats you visit. This enables searching through your entire chat history, even after restarting the application.
+
+## Enabling Chat Logging
+
+Chat logging is disabled by default. Enable it in your `settings.yaml` file:
+
+<Steps>
+  <Step title="Locate your settings file">
+    Your settings file is located at `~/.config/chatuino/settings.yaml`. The exact config directory may vary by OS.
+    
+    Create the file if it doesn't exist:
+    ```bash
+    mkdir -p ~/.config/chatuino
+    touch ~/.config/chatuino/settings.yaml
+    ```
+  </Step>
+
+  <Step title="Enable logging">
+    Add the following configuration:
+    ```yaml
+    moderation:
+      store_chat_logs: true
+    ```
+  </Step>
+
+  <Step title="Restart Chatuino">
+    Close and reopen Chatuino for the changes to take effect.
+  </Step>
+</Steps>
+
+## Channel Filtering
+
+You can control which channels are logged using include or exclude lists.
+
+<Warning>
+`logs_channel_include` and `logs_channel_exclude` are mutually exclusive. You can only use one at a time.
+</Warning>
+
+### Include Specific Channels
+
+Log only messages from specific channels:
+
+```yaml
+moderation:
+  store_chat_logs: true
+  logs_channel_include:
+    - lirik
+    - sodapoppin
+    - shroud
+```
+
+With this configuration, only messages from the listed channels will be stored in the database.
+
+### Exclude Specific Channels
+
+Log all channels except those specified:
+
+```yaml
+moderation:
+  store_chat_logs: true
+  logs_channel_exclude:
+    - lec
+    - riotgames
+```
+
+With this configuration, all channels will be logged except the ones in the exclude list.
+
+## Database Configuration
+
+### SQLite WAL Mode
+
+Chatuino uses SQLite's Write-Ahead Logging (WAL) mode for improved performance and concurrency:
+
+```sql
+pragma journal_mode = WAL;
+pragma synchronous = normal;
+pragma temp_store = memory;
+```
+
+WAL mode provides:
+- Better write performance
+- Readers don't block writers
+- Reduced database corruption risk
+- Automatic checkpoint management
+
+### Database Schema
+
+Messages are stored with the following structure:
+
+```sql
+CREATE TABLE messages (
+  id TEXT PRIMARY KEY,
+  broadcast_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  broadcast_channel TEXT NOT NULL collate nocase,
+  sent_at TEXT NOT NULL,
+  sender_display TEXT NOT NULL collate nocase,
+  payload JSONB NOT NULL
+);
+```
+
+Indexes for efficient queries:
+- `user_in_broadcast_channel_idx` - User messages in specific channels
+- `user_in_room_idx` - User messages by broadcast ID
+- `user_idx` - All messages from a user
+
+### Batch Insert Optimization
+
+Chatuino uses batch insertion to minimize database writes:
+
+- **Batch size**: Maximum 20 messages
+- **Batch timeout**: Maximum 5 seconds
+
+Messages are buffered in memory and written to the database when either condition is met. This reduces disk I/O and improves performance during high-traffic chat periods.
+
+## Database Location
+
+The database is stored separately from your configuration files. The exact location depends on your OS and follows the XDG Base Directory specification.
+
+To find your database location:
+
+```bash
+# Check the data directory
+ls ~/.local/share/chatuino/
+```
+
+## Using Logged Messages
+
+### User Inspection
+
+When chat logging is enabled, the user inspection feature (Ctrl+L or `/inspect username`) displays all messages from a user that you've ever seen, not just the current session.
+
+### Search History
+
+Press `/` to search through your logged messages. All [search filters](/advanced/message-search) work with logged messages:
+
+```
+user:julez content:GG
+```
+
+This searches your entire database, not just the current chat buffer.
+
+### Message Persistence
+
+Messages are stored as JSONB payloads, preserving all metadata:
+
+- Message content
+- Sender information (display name, user ID)
+- Badges and emotes
+- Timestamps
+- Channel information
+- IRC tags
+
+## Database Maintenance
+
+### Viewing Database Size
+
+Check your database size:
+
+```bash
+du -h ~/.local/share/chatuino/*.db
+```
+
+### Clearing the Database
+
+Use the cache clear command to delete logged messages:
+
+```bash
+chatuino cache clear --database
+```
+
+<Warning>
+This permanently deletes all logged messages. This action cannot be undone.
+</Warning>
+
+### Viewing Cache Statistics
+
+Check your cache usage:
+
+```bash
+chatuino cache
+```
+
+This shows:
+- Emote cache size
+- Badge cache size
+- Database size
+
+## Performance Considerations
+
+### Disk Space
+
+Message logs can grow large over time, especially if you monitor high-traffic channels. Monitor your disk space usage regularly.
+
+**Estimated storage requirements:**
+- Low-traffic channel (100 msg/hour): ~1 MB/month
+- Medium-traffic channel (1,000 msg/hour): ~10 MB/month
+- High-traffic channel (10,000 msg/hour): ~100 MB/month
+
+### Write Performance
+
+Chatuino's batch insertion minimizes write overhead. However, logging many high-traffic channels simultaneously may increase CPU and disk usage.
+
+**Tips for optimal performance:**
+- Use channel filtering to log only relevant channels
+- Run periodic cache clears to remove old data
+- Ensure sufficient disk space for database growth
+- Consider using an SSD for better write performance
+
+## Example Configuration
+
+Complete logging configuration example:
+
+```yaml
+moderation:
+  # Enable chat logging
+  store_chat_logs: true
+  
+  # Only log these channels
+  logs_channel_include:
+    - lirik
+    - sodapoppin
+    - shroud
+    - xqc
+    - summit1g
+
+security:
+  # Check links for redirects
+  check_links: true
+
+chat:
+  # Enable graphical emotes
+  graphic_emotes: true
+  graphic_badges: true
+  
+  # Smooth scrolling
+  smooth_scroll: true
+  
+  # Custom timestamp format
+  time_format: "15:04:05"
+```
+
+## Troubleshooting
+
+### Messages not appearing in database
+
+- Verify `store_chat_logs: true` is set in `settings.yaml`
+- Check that the channel isn't in your exclude list
+- If using an include list, verify the channel is listed
+- Restart Chatuino after changing settings
+
+### Database locked errors
+
+- Close other applications accessing the database
+- Ensure only one Chatuino instance is running
+- Check file permissions on the database file
+
+### High disk usage
+
+- Clear old logs: `chatuino cache clear --database`
+- Add channels to the exclude list
+- Use the include list to limit logging to specific channels
+
+### Slow search performance
+
+- Large databases may take longer to search
+- Use specific filters to narrow results
+- Consider clearing old data periodically
+- Ensure the database file is on a fast disk (SSD)

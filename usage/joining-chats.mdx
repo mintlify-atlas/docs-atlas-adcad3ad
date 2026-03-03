@@ -1,0 +1,204 @@
+---
+title: 'Joining and Managing Chats'
+description: 'Create tabs, join channels, and manage your chat sessions'
+---
+
+Chatuino uses a tab-based interface to manage multiple chat channels simultaneously. Each tab represents a different view of chat activity.
+
+## Creating New Tabs
+
+Press `Ctrl+T` to open the new tab dialog. You'll be presented with three tab types:
+
+<CardGroup cols={3}>
+  <Card title="Channel" icon="twitch">
+    Join a specific channel/broadcaster, similar to normal web chat
+  </Card>
+  <Card title="Mention" icon="bell">
+    View all messages that mention your configured users across all open channels
+  </Card>
+  <Card title="Live Notification" icon="signal-stream">
+    Get notified when channels in open tabs go online or offline
+  </Card>
+</CardGroup>
+
+## Joining a Channel
+
+<Steps>
+  <Step title="Open New Tab Dialog">
+    Press `Ctrl+T` to open the join dialog
+  </Step>
+  
+  <Step title="Select Account">
+    Choose which account to use for this channel. You can select from:
+    - Your authenticated accounts
+    - Anonymous mode (read-only)
+  </Step>
+  
+  <Step title="Enter Channel Name">
+    Type the broadcaster's username. Chatuino provides auto-completion for channel names as you type.
+  </Step>
+  
+  <Step title="Wait for Connection">
+    Chatuino will:
+    - Fetch channel information
+    - Load recent messages (via [recent-messages.robotty.de](https://recent-messages.robotty.de))
+    - Check your moderator status
+    - Connect to IRC and join the channel
+    - Refresh emotes and badges
+  </Step>
+</Steps>
+
+### Quick Join Command
+
+While in a chat tab, you can quickly join another channel:
+
+```
+/join <channel_name>
+```
+
+This opens a new tab with the same account.
+
+## Tab Navigation
+
+### Keyboard Shortcuts
+
+<Accordion title="Tab Management">
+  | Shortcut | Action |
+  |----------|--------|
+  | `Ctrl+T` | Create new tab |
+  | `Ctrl+W` | Close current tab |
+  | `Ctrl+Right` | Next tab |
+  | `Ctrl+Left` | Previous tab |
+  | `Ctrl+1-9` | Jump to tab number |
+</Accordion>
+
+<Accordion title="Tab Display">
+  Chatuino supports two tab header layouts:
+  
+  **Horizontal Mode** (default)
+  - Tabs displayed at the top
+  - Status bar below the chat
+  
+  **Vertical Mode**
+  - Tabs in a sidebar
+  - Status bar at the bottom
+  - Better for many simultaneous tabs
+</Accordion>
+
+## Channel Features
+
+### Recent Messages
+
+When you join a channel, Chatuino automatically loads recent messages from [recent-messages.robotty.de](https://recent-messages.robotty.de). This lets you see what was happening in chat before you joined.
+
+<Note>
+  Recent messages are clearly marked in chat with a notice showing how many messages were loaded.
+</Note>
+
+### Moderator Detection
+
+Chatuino automatically detects if you're a moderator in the channel:
+
+<Steps>
+  <Step title="API Check">
+    Queries the IVR API for mod/VIP status
+  </Step>
+  
+  <Step title="Fallback">
+    If the API check fails, Chatuino assumes you're a mod (to keep commands available)
+  </Step>
+  
+  <Step title="IRC Confirmation">
+    Your actual mod status is confirmed by the `USERSTATE` message from Twitch IRC
+  </Step>
+</Steps>
+
+<Tip>
+  If you're the broadcaster of the channel, you're automatically treated as a moderator with full permissions.
+</Tip>
+
+### Auto-Completion
+
+Chatuino provides intelligent auto-completion for:
+
+<CardGroup cols={3}>
+  <Card title="Channels" icon="hashtag">
+    Channel names when using `/join`
+  </Card>
+  <Card title="Usernames" icon="at">
+    Usernames of chatters in the current channel
+  </Card>
+  <Card title="Emotes" icon="face-smile">
+    Available emotes (Twitch, 7TV, BTTV, FFZ)
+  </Card>
+</CardGroup>
+
+<img src="/images/auto-completions.png" alt="Auto-completion example" />
+
+### Moderation Commands
+
+If you're a moderator, additional commands are auto-suggested:
+- `/ban`
+- `/unban`
+- `/timeout`
+- `/announcement`
+- `/marker`
+
+## Tab Types Explained
+
+### Channel Tab
+
+The default tab type. Shows chat from a single channel with all features:
+- Message history
+- Emote display
+- User inspection
+- Moderation tools
+- Stream info
+- Polls and announcements
+
+### Mention Tab
+
+Aggregates mentions across all open channel tabs:
+- Shows messages that mention your configured users
+- Includes the channel name in brackets: `|channel_name|`
+- Bell icon (🔔) indicates new mentions
+- Updates in real-time as mentions occur
+
+<Tip>
+  Perfect for moderators monitoring multiple channels who need to catch when they're mentioned.
+</Tip>
+
+### Live Notification Tab
+
+Monitors stream status for channels in your open tabs:
+- Notifies when channels go online
+- Notifies when channels go offline
+- Bell icon appears next to the tab for offline notifications
+- Requires EventSub subscriptions (authenticated accounts only)
+
+<Warning>
+  Live notifications are only available for your own channel due to Twitch API cost limits.
+</Warning>
+
+## Tab State Persistence
+
+Chatuino automatically saves your tab state every 15 seconds, including:
+- Open channels and accounts
+- Tab order and focus
+- Local filter settings (sub mode, unique only)
+- Scroll position (for newest message)
+
+On restart, Chatuino restores:
+✅ All tabs
+✅ Channel connections
+✅ Account associations
+✅ Filter states
+
+❌ Does not restore:
+- Chat history (except recent messages)
+- Search state
+- User inspect windows
+
+<Note>
+  State is only saved if the session was fully loaded. If Chatuino closes during startup, the previous state is preserved.
+</Note>

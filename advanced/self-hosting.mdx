@@ -1,0 +1,150 @@
+---
+title: Self-Hosting
+description: Run your own Chatuino authentication server
+---
+
+Chatuino requires a server component to handle the user authentication flow with Twitch. The server component also serves responses from Twitch API endpoints that normally require an authenticated user or app when the anonymous account is used to connect to chat.
+
+The server component is included in the Chatuino binary, so you can run it without any additional downloads.
+
+## Prerequisites
+
+To self-host Chatuino, you need to register an app with Twitch and obtain a `client_id` and `client_secret`.
+
+Register your application in the [Twitch Dev Console](https://dev.twitch.tv/console/apps) under "Register Your Application".
+
+<Note>
+Twitch allows localhost as a valid non-HTTPS redirect URL. Use the port that the server will use (default: 8080).
+</Note>
+
+![Creating an app in the Twitch Dev Console](/images/twitch_dev.png)
+
+## Environment Variables
+
+The server requires the following environment variables:
+
+| Variable | Required | Description | Example |
+|----------|----------|-------------|----------|
+| `CHATUINO_CLIENT_ID` | Yes | OAuth Client ID from Twitch Dev Console | `uo6dggojyb8d6soh92zknwmi5ej1q2` |
+| `CHATUINO_CLIENT_SECRET` | Yes | OAuth Client Secret from Twitch Dev Console | `abc123xyz...` |
+| `CHATUINO_REDIRECT_URL` | No | Redirect URL for OAuth flow | `http://localhost:8080/auth/redirect` |
+| `CHATUINO_ADDR` | No | Address the server should listen on | `:8080` (default) |
+| `CHATUINO_REDIS_ADDR` | No | Redis server address for caching | `localhost:6379` |
+| `CHATUINO_REDIS_PASSWORD` | No | Redis password (optional) | - |
+| `CHATUINO_REDIS_DB` | No | Redis database number (0-15) | `0` (default) |
+| `CHATUINO_PROXY_RATELIMIT` | No | Enable proxy rate limiting | `false` (default) |
+
+For the Chatuino client application:
+
+| Variable | Required | Description | Example |
+|----------|----------|-------------|----------|
+| `CHATUINO_API_HOST` | Yes | URL of your self-hosted server | `http://localhost:8080` |
+
+## Running the Server
+
+### Running the Binary Directly
+
+<Steps>
+  <Step title="Set environment variables">
+    Export your Twitch app credentials:
+    ```bash
+    export CHATUINO_CLIENT_ID="your_client_id"
+    export CHATUINO_CLIENT_SECRET="your_client_secret"
+    ```
+  </Step>
+
+  <Step title="Start the server">
+    Run the server with the `server` subcommand:
+    ```bash
+    chatuino --log --human-readable server --redirect-url=http://localhost:8080/auth/redirect
+    ```
+  </Step>
+
+  <Step title="Launch Chatuino">
+    In a separate terminal, start the Chatuino application with the API host configured:
+    ```bash
+    CHATUINO_API_HOST=http://localhost:8080 chatuino
+    ```
+  </Step>
+</Steps>
+
+### Running with Docker
+
+<Steps>
+  <Step title="Set environment variables">
+    Export your Twitch app credentials:
+    ```bash
+    export CHATUINO_CLIENT_ID="your_client_id"
+    export CHATUINO_CLIENT_SECRET="your_client_secret"
+    ```
+  </Step>
+
+  <Step title="Run the Docker container">
+    ```bash
+    docker run -d \
+      -e CHATUINO_CLIENT_SECRET \
+      -e CHATUINO_CLIENT_ID \
+      -e CHATUINO_REDIRECT_URL=http://localhost:8080/auth/redirect \
+      -p 8080:8080 \
+      ghcr.io/julez-dev/chatuino:latest --log server
+    ```
+  </Step>
+
+  <Step title="Launch Chatuino">
+    Start the Chatuino application with the API host configured:
+    ```bash
+    CHATUINO_API_HOST=http://localhost:8080 chatuino
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+Don't forget the `http://` prefix in the `CHATUINO_REDIRECT_URL` environment variable.
+</Warning>
+
+## Server Configuration Options
+
+You can customize the server behavior with additional flags:
+
+```bash
+chatuino server \
+  --addr=":8080" \
+  --redirect-url="http://localhost:8080/auth/redirect" \
+  --enable-ratelimit
+```
+
+### Redis Caching (Optional)
+
+For production deployments, you can enable Redis for caching:
+
+```bash
+export CHATUINO_REDIS_ADDR="localhost:6379"
+export CHATUINO_REDIS_PASSWORD="your_redis_password"
+export CHATUINO_REDIS_DB="0"
+
+chatuino server
+```
+
+Redis caching improves performance by storing Twitch API responses and reducing the number of requests to Twitch.
+
+## Troubleshooting
+
+### Invalid OAuth token errors
+
+- Verify your `CHATUINO_CLIENT_ID` and `CHATUINO_CLIENT_SECRET` are correct
+- Check that your Twitch app's redirect URL matches the `CHATUINO_REDIRECT_URL`
+- Ensure the redirect URL includes the `http://` or `https://` prefix
+
+### Connection refused errors
+
+- Verify the server is running on the expected port
+- Check that `CHATUINO_API_HOST` matches the server's address and port
+- Ensure no firewall rules are blocking the connection
+
+### Rate limiting issues
+
+If you're hitting Twitch API rate limits:
+
+- Enable Redis caching to reduce duplicate requests
+- Use the `--enable-ratelimit` flag to enable proxy rate limiting
+- Consider running multiple server instances with a load balancer

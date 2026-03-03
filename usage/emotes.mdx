@@ -1,0 +1,310 @@
+---
+title: 'Emote Display'
+description: 'Emote providers, terminal graphics, and text fallback modes'
+---
+
+Chatuino supports emotes from multiple providers and can display them as graphical images (in supported terminals) or as colored text.
+
+## Emote Providers
+
+Chatuino fetches emotes from four providers simultaneously:
+
+<CardGroup cols={2}>
+  <Card title="Twitch" icon="twitch" color="#9147ff">
+    Global emotes, channel subscriber emotes, follower emotes, bits emotes
+  </Card>
+  <Card title="7TV" icon="7" color="#7289da">
+    Global and channel emotes from [7tv.app](https://7tv.app)
+  </Card>
+  <Card title="BTTV" icon="fire" color="#d50000">
+    Global, channel, and shared emotes from [BetterTTV](https://betterttv.com)
+  </Card>
+  <Card title="FFZ" icon="f" color="#52a353">
+    Global and channel emotes from [FrankerFaceZ](https://frankerfacez.com)
+  </Card>
+</CardGroup>
+
+### Fetching Process
+
+When you join a channel, Chatuino:
+
+<Steps>
+  <Step title="Fetch Global Emotes">
+    Downloads global emotes from all four providers in parallel (first time only)
+  </Step>
+  
+  <Step title="Fetch Channel Emotes">
+    Downloads channel-specific emotes from all providers
+  </Step>
+  
+  <Step title="Cache Emotes">
+    Stores emotes in memory for instant lookup
+  </Step>
+  
+  <Step title="Refresh on Demand">
+    Use `/refreshemotes` to manually update emote sets
+  </Step>
+</Steps>
+
+<Note>
+  If any 3rd-party provider (7TV/BTTV/FFZ) fails, Chatuino continues with the remaining providers. Twitch emotes are required.
+</Note>
+
+### Foreign Emotes
+
+Chatuino supports cross-channel subscriber emotes:
+
+- Detected from IRC `emotes` tag
+- Lazily fetched on first use
+- Cached for future messages
+- Works even if you don't have access to the emote's home channel
+
+<Tip>
+  This means you can see sub emotes from other channels used in chat, even if you're not subscribed to those channels.
+</Tip>
+
+## Display Modes
+
+Chatuino offers two emote display modes:
+
+### Graphical Mode (Terminal Graphics)
+
+Displays emotes as actual images in your terminal using graphics protocols.
+
+<Accordion title="Supported Terminals">
+  Graphical mode requires a terminal with image protocol support:
+  
+  ✅ **Kitty** (full support)
+  ✅ **Ghostty** (full support)
+  ✅ **WezTerm** (partial, use Kitty mode)
+  
+  ❌ **Alacritty** (no image support)
+  ❌ **iTerm2** (different protocol, not supported)
+  ❌ **Windows Terminal** (no image support)
+</Accordion>
+
+<Accordion title="Enable Graphical Mode">
+  In your `settings.yaml`:
+  
+  ```yaml
+  chat:
+    graphic_emotes: true  # For emotes
+    graphic_badges: true  # For badges
+  ```
+  
+  **Requirements:**
+  - Unix-like system (Linux/macOS)
+  - Kitty or Ghostty terminal
+  - Cell width/height detection support
+</Accordion>
+
+<Accordion title="How It Works">
+  1. **Kitty Graphics Protocol**: Uploads image data to the terminal
+  2. **Display Units**: Creates reusable image references
+  3. **Lazy Loading**: Downloads images on first display
+  4. **Caching**: Images persist in terminal memory
+  5. **Cleanup**: Old images deleted after 10 minutes of inactivity
+  
+  <img src="/images/demo.gif" alt="Animated emote display" />
+</Accordion>
+
+### Text Mode (Colored Text Fallback)
+
+Displays emotes as colored text with platform-specific colors.
+
+<Tabs>
+  <Tab title="Example">
+    - Twitch: `Kappa` (purple)
+    - 7TV: `KEKW` (blue)
+    - BTTV: `CoolCat` (red)
+    - FFZ: `PogChamp` (green)
+  </Tab>
+  
+  <Tab title="Configuration">
+    Emote colors are configurable in `theme.yaml`:
+    
+    ```yaml
+    twitch_tv_emote_color: "#9147ff"
+    seven_tv_emote_color: "#00a8ff"
+    better_ttv_emote_color: "#d50000"
+    ffz_emote_color: "#52a353"
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Text mode is the default and works in all terminals.
+</Note>
+
+## Emote Commands
+
+### View Available Emotes
+
+```
+/emotes
+```
+
+Opens the emote overview, showing all emotes available in the current channel grouped by provider.
+
+### Refresh Emotes
+
+```
+/refreshemotes
+```
+
+Manually refreshes emote and badge data for the current channel. Useful when:
+- New emotes are added to the channel
+- You just subscribed and want access to sub emotes
+- Emote display is broken
+
+## Auto-Completion
+
+When typing in insert mode, Chatuino provides auto-completion for emotes:
+
+<Steps>
+  <Step title="Start Typing">
+    Begin typing an emote name
+  </Step>
+  
+  <Step title="View Suggestions">
+    A dropdown appears with matching emotes from all providers
+  </Step>
+  
+  <Step title="Accept Suggestion">
+    Press `Tab` to insert the selected emote
+  </Step>
+</Steps>
+
+<img src="/images/auto-completions.png" alt="Emote auto-completion" />
+
+### Emote Priority
+
+The auto-completion includes:
+- ✅ Global emotes (all providers)
+- ✅ Channel emotes (all providers)
+- ✅ Your personal emotes (Twitch subs)
+- ❌ Channel-specific Twitch sub emotes (unless you're subscribed)
+
+<Tip>
+  Third-party emotes (7TV/BTTV/FFZ) are always available regardless of subscription status.
+</Tip>
+
+## Emote Replacement
+
+Chatuino replaces emote text in messages with display units:
+
+### Text Replacement Process
+
+1. **Split Message**: Break message into words by spaces
+2. **Check IRC Tag**: Look for emotes in the `emotes` IRC tag (Twitch emotes)
+3. **Store Lookup**: Check emote cache for each word
+4. **Priority**:
+   - Global emotes
+   - User-specific emotes (your subs)
+   - Channel emotes
+   - Foreign emotes (from IRC tag)
+5. **Replace**: Generate graphical display unit or colored text
+
+<Accordion title="Technical Details">
+  **Kitty Graphics**
+  - Creates `DisplayUnit` with emote ID
+  - Lazy loads image data on first display
+  - Returns `PrepareCommand` + `ReplacementText`
+  
+  **Text Fallback**
+  - Applies lipgloss color style based on platform
+  - Renders with terminal color support
+  
+  **Rune-based Indexing**
+  - IRC emote positions are rune-indexed (not byte-indexed)
+  - Handles multi-byte Unicode correctly
+  - Strips `\x01ACTION ` prefix before indexing
+</Accordion>
+
+## Emote Caching
+
+### Cache Structure
+
+Emotes are cached in memory with these data structures:
+
+- **Global**: All global emotes across providers
+- **Channel**: Per-channel emote sets
+- **User**: Emotes available to specific users (subs)
+- **Foreign**: Cross-channel sub emotes
+
+### Cache Invalidation
+
+The cache is cleared when:
+- You close the last tab for a channel (`RemoveEmoteSetForChannel`)
+- You manually refresh with `/refreshemotes`
+- Chatuino restarts
+
+<Note>
+  Emote fetching uses **singleflight** to deduplicate concurrent requests for the same channel or global set.
+</Note>
+
+## Platform-Specific Details
+
+### Twitch
+
+- **URL Format**: `static-cdn.jtvnw.net/emoticons/v2/{id}/{format}/light/1.0`
+- **Formats**: `default` (static), `animated` (gif)
+- **Types**: Global, subscriber, follower, bits
+- **Animated**: Detected from API `format` field
+
+### 7TV
+
+- **URL Format**: `{host.url}/{filename}`
+- **Formats**: Prefers `1x.avif` (animated) or `1x.webp` (static)
+- **Fallback**: `1x.png` for static
+- **API**: GraphQL endpoint
+
+### BTTV
+
+- **URL Format**: `cdn.betterttv.net/emote/{id}/1x.{ext}`
+- **Extensions**: `.gif` (animated), `.png` (static)
+- **Types**: Global, channel, shared
+- **Animated**: Detected from `image_type` field
+
+### FFZ
+
+- **URL Format**: `cdn.frankerfacez.com/emote/{id}/1` or `urls["1"]`
+- **Format**: Always PNG (static only)
+- **IDs**: Integer-based
+- **Modifiers**: Filtered out (not standalone emotes)
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Emotes not displaying as images">
+    Check:
+    1. Terminal supports Kitty graphics protocol
+    2. `graphic_emotes: true` in settings
+    3. You're on Linux/macOS (Unix required)
+    4. Terminal cell size is detected correctly
+  </Accordion>
+  
+  <Accordion title="Missing emotes from provider">
+    1. Run `/refreshemotes` to update the cache
+    2. Check if the provider's API is working
+    3. Look for errors in logs (`chatuino --log`)
+    4. Verify channel has emotes enabled on that platform
+  </Accordion>
+  
+  <Accordion title="Foreign emotes not working">
+    Foreign emotes require the IRC `emotes` tag. If the tag is missing or malformed:
+    - Emote won't be detected
+    - Fallback to text display
+    - Check IRC debug logs
+  </Accordion>
+  
+  <Accordion title="Graphical mode error on startup">
+    Error: `graphical image support enabled but not available for this platform`
+    
+    **Cause**: You enabled `graphic_emotes` but:
+    - You're on Windows
+    - Your terminal doesn't support Kitty protocol
+    
+    **Fix**: Set `graphic_emotes: false` in `settings.yaml`
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,73 @@
+---
+title: Key Bindings
+description: Customize Chatuino's keyboard shortcuts with keymap.yaml
+---
+
+Chatuino's key bindings are fully customizable through a YAML configuration file.
+
+## Configuration File
+
+Key bindings are configured in `~/.config/chatuino/keymap.yaml` (the config directory may differ depending on your OS).
+
+Chatuino will create this file with default bindings when you first run the application.
+
+## Viewing Available Bindings
+
+The easiest way to see all available key bindings is from within Chatuino itself:
+
+**Press `?` to open the help screen** showing all current key bindings and their actions.
+
+This displays the live configuration, including any customizations you've made.
+
+## Common Bindings to Customize
+
+While all key bindings can be customized, here are some commonly modified shortcuts:
+
+### Navigation
+
+- **Tab switching**: Move between channel tabs
+- **Message navigation**: Scroll through chat messages
+- **User inspection**: Open user details
+
+### Chat Actions
+
+- **Send message**: Submit chat input
+- **Clear input**: Cancel current message
+- **Emote picker**: Open emote selection
+
+### Moderation
+
+- **Timeout/ban**: Moderate users
+- **Delete message**: Remove specific messages
+- **View logs**: Access moderation logs
+
+### Search
+
+- **Chat search**: Find messages in current channel
+- **Navigation**: Jump to search results
+
+## Customization Format
+
+The `keymap.yaml` file uses a structured format to define key bindings for different contexts within the application.
+
+Refer to your generated `keymap.yaml` file for the complete structure and available actions.
+
+<Note>
+After modifying `keymap.yaml`, restart Chatuino for changes to take effect.
+</Note>
+
+## Key Syntax
+
+Key bindings in Chatuino use the Bubble Tea key binding syntax:
+
+- **Single keys**: `a`, `b`, `1`, `enter`, `esc`, `tab`
+- **Control combinations**: `ctrl+c`, `ctrl+d`
+- **Alt combinations**: `alt+enter`
+- **Special keys**: `up`, `down`, `left`, `right`, `pgup`, `pgdown`, `home`, `end`
+
+## Tips
+
+- Keep the help screen (`?`) open while customizing to verify your changes
+- Back up your `keymap.yaml` before making extensive modifications
+- Use the default configuration as a reference when creating custom bindings
+- Avoid conflicts by ensuring each key is only bound to one action per context

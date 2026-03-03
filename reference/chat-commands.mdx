@@ -1,0 +1,449 @@
+---
+title: Chat Commands
+description: In-chat commands for managing channels, users, and chat behavior
+---
+
+Chatuino supports various in-chat commands for channel navigation, user inspection, moderation, and local filtering.
+
+## Channel Commands
+
+### /join
+
+Join a Twitch channel.
+
+```
+/join <channel>
+```
+
+**Arguments**:
+- `<channel>` - Channel name to join (without @ prefix)
+
+**Features**:
+- Auto-completion with `@` prefix (type `@` to see suggestions)
+- Channel name suggestions from your join history
+- Creates a new broadcast tab for the channel
+
+**Example**:
+
+```
+/join lirik
+/join @sodapoppin
+```
+
+### /part
+
+Leave the current channel.
+
+```
+/part
+```
+
+**Description**: Closes the current channel tab. If this is the last tab for an account+channel combination, sends a PART message to IRC.
+
+---
+
+## User Commands
+
+### /inspect
+
+Inspect a user's chat history and information.
+
+```
+/inspect <username>
+```
+
+**Arguments**:
+- `<username>` - Username to inspect
+
+**Features**:
+- View all messages from the user (that you've seen)
+- See messages mentioning the user
+- View follow age and subscription status
+- Fuzzy search support
+- Navigate with arrow keys, exit with `Esc`
+
+**Alternative**: Press `Ctrl+L` to open user inspect mode with fuzzy search.
+
+**Example**:
+
+```
+/inspect nightbot
+/inspect julez-dev
+```
+
+---
+
+## Local Filtering Commands
+
+These commands filter chat locally without affecting the IRC connection.
+
+### /localsubscribers
+
+Show only messages from subscribers.
+
+```
+/localsubscribers
+```
+
+**Description**: Filters chat to display only messages from:
+- Subscribers
+- Moderators
+- VIPs
+- The broadcaster
+- Your own messages
+- Staff
+- Messages with bits
+- Messages mentioning you
+
+**Disable**: Use `/localsubscribersoff`
+
+### /localsubscribersoff
+
+Disable subscriber-only filtering.
+
+```
+/localsubscribersoff
+```
+
+### /uniqueonly
+
+Filter out repetitive messages (spam detection).
+
+```
+/uniqueonly
+```
+
+**Description**: Uses Levenshtein distance (threshold < 3) to detect and hide repetitive messages. Messages are cached for 10 seconds for comparison.
+
+**Exempt from filtering**:
+- Your own messages
+- Broadcaster messages
+- Moderator messages
+- VIP messages
+- Subscriber messages
+- Messages with bits
+- Staff messages
+- Messages mentioning you
+
+**Disable**: Use `/uniqueonlysoff`
+
+### /uniqueonlysoff
+
+Disable unique-only filtering.
+
+```
+/uniqueonlysoff
+```
+
+---
+
+## Moderation Commands
+
+These commands require moderator permissions in the channel.
+
+### /timeout
+
+Timeout a user.
+
+```
+/timeout <username> [duration] [reason]
+```
+
+**Arguments**:
+- `<username>` - User to timeout (required)
+- `[duration]` - Duration in seconds (optional, defaults to 1)
+- `[reason]` - Reason for timeout (optional)
+
+**Example**:
+
+```
+/timeout spammer 600
+/timeout user123 300 Please follow the rules
+/timeout baduser 60
+```
+
+### /timeout_selected
+
+Timeout the currently selected user.
+
+```
+/timeout_selected [duration] [reason]
+```
+
+**Description**: Auto-fills the username from the selected message. Navigate to a message and use this command for quick timeouts.
+
+**Quick Timeout**: Press `Alt+T` on a selected message to auto-fill `/timeout username 600`.
+
+### /ban
+
+Permanently ban a user.
+
+```
+/ban <username> [reason]
+```
+
+**Arguments**:
+- `<username>` - User to ban (required)
+- `[reason]` - Reason for ban (optional)
+
+**Example**:
+
+```
+/ban spambot
+/ban user123 Repeated violations
+```
+
+### /ban_selected
+
+Ban the currently selected user.
+
+```
+/ban_selected [reason]
+```
+
+**Description**: Auto-fills the username from the selected message.
+
+### /unban
+
+Remove a ban from a user.
+
+```
+/unban <username>
+```
+
+**Arguments**:
+- `<username>` - User to unban (required)
+
+**Example**:
+
+```
+/unban user123
+```
+
+### /unban_selected
+
+Unban the currently selected user.
+
+```
+/unban_selected
+```
+
+### /delete_all_messages
+
+Delete all messages in the chat.
+
+```
+/delete_all_messages
+```
+
+**Description**: Clears all messages from the current channel. Requires moderator permissions.
+
+### /delete_selected_message
+
+Delete a specific message.
+
+```
+/delete_selected_message <message_id>
+```
+
+**Arguments**:
+- `<message_id>` - ID of the message to delete
+
+**Description**: The message ID is auto-filled when you have a message selected.
+
+### /announcement
+
+Send a colored announcement.
+
+```
+/announcement <color> <message>
+```
+
+**Arguments**:
+- `<color>` - Color: `blue`, `green`, `orange`, `purple`, or `primary`
+- `<message>` - Announcement text
+
+**Example**:
+
+```
+/announcement blue Stream starting soon!
+/announcement purple Thanks for watching!
+/announcement primary Don't forget to subscribe
+```
+
+### /marker
+
+Create a stream marker.
+
+```
+/marker [description]
+```
+
+**Arguments**:
+- `[description]` - Optional description for the marker
+
+**Requirements**:
+- Stream must be live
+- VODs must be enabled
+- You must have editor permissions or be the broadcaster
+
+**Example**:
+
+```
+/marker Funny moment
+/marker Epic play
+/marker
+```
+
+---
+
+## Utility Commands
+
+### /popupchat
+
+Open the Twitch chat popup in your browser.
+
+```
+/popupchat
+```
+
+**Description**: Opens the current channel's chat in your default browser.
+
+### /channel
+
+Open the channel page in your browser.
+
+```
+/channel
+```
+
+**Description**: Opens the current channel's Twitch page in your default browser.
+
+### /pyramid
+
+Send a pyramid of words.
+
+```
+/pyramid <word> <count>
+```
+
+**Arguments**:
+- `<word>` - Word or emote to pyramid
+- `<count>` - Height of the pyramid
+
+**Example**:
+
+```
+/pyramid Kappa 5
+/pyramid PogChamp 3
+```
+
+### /createclip
+
+Create a clip of the current stream.
+
+```
+/createclip
+```
+
+**Description**: Creates a 30-second clip of the current live stream.
+
+### /emotes
+
+View all available emotes.
+
+```
+/emotes
+```
+
+**Description**: Opens an overlay showing all emotes available in the current channel (Twitch, 7TV, BetterTTV, FFZ).
+
+**Exit**: Press `Esc` to close the emote overlay.
+
+### /refreshemotes
+
+Refresh the emote cache.
+
+```
+/refreshemotes
+```
+
+**Description**: Forces a refresh of emotes from all providers (Twitch, 7TV, BetterTTV, FFZ).
+
+---
+
+## Custom Commands
+
+You can define custom commands in `~/.config/chatuino/settings.yaml`:
+
+```yaml
+custom_commands:
+  - trigger: "/hello"
+    replacement: "Hello, chat! How is everyone doing?"
+```
+
+### Template Commands
+
+Custom commands support Go templating for dynamic content:
+
+```yaml
+custom_commands:
+  - trigger: "/time"
+    replacement: "Current time: {{ .CurrentTime }}"
+  - trigger: "/shoutout"
+    replacement: "Check out {{ .SelectedDisplayName }}!"
+  - trigger: "/quickto"
+    replacement: "/timeout {{ .SelectedDisplayName }} 10 Please stop spamming."
+```
+
+**Available template variables**:
+
+| Variable | Available When | Description |
+|----------|----------------|-------------|
+| `CurrentTime` | Always | Current local time |
+| `CurrentDateTime` | Always | Current local date and time |
+| `BroadcastID` | Always | Broadcaster's user ID |
+| `BroadcastName` | Always | Broadcaster's username |
+| `SelectedDisplayName` | Message selected | Selected user's display name |
+| `SelectedUserID` | Message selected | Selected user's ID |
+| `SelectedMessageContent` | Message selected | Selected message text |
+| `MessageID` | Message selected | Selected message ID |
+| `SubMessageCumulativeMonths` | Sub message selected | Total months subscribed |
+| `SubMessageStreakMonths` | Sub message selected | Current streak months |
+| `SubMessageSubPlan` | Sub message selected | Subscription tier |
+| `SubGiftReceiptDisplayName` | Gift message selected | Gift recipient's name |
+| `SubGiftRecipientID` | Gift message selected | Gift recipient's ID |
+| `SubGiftMonths` | Gift message selected | Months gifted |
+| `SubGiftSubPlan` | Gift message selected | Gift subscription tier |
+| `RawMessage` | Always | Complete internal message struct |
+| `MessageType` | Always | Message type (PrivateMessage, etc) |
+
+**Note**: Templates are inserted when you accept the suggestion (Tab key), allowing you to review before sending. Templates are never rendered on Enter.
+
+---
+
+## Auto-Completion
+
+Chatuino provides intelligent auto-completion for:
+
+1. **Commands**: All built-in and custom commands
+2. **Usernames**: Recent chatters (prefix with `@`)
+3. **Emotes**: All available emotes in the channel
+4. **Channels**: For `/join` command (prefix with `@`)
+
+**Usage**:
+- Type to see suggestions
+- Press `Tab` to accept a suggestion
+- Press `Shift+Tab` to navigate backwards through suggestions
+- Press `Esc` to cancel
+
+---
+
+## Command Notes
+
+- Commands do not use the `@` prefix (unlike usernames)
+- Command arguments support spaces when appropriate
+- Moderation commands require appropriate permissions
+- Some commands require the stream to be live
+- Templates are processed when accepting suggestions, not when pressing Enter
+- Custom commands appear in auto-completion alongside built-in commands

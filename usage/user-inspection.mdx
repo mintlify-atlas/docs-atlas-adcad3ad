@@ -1,0 +1,333 @@
+---
+title: 'User Inspection'
+description: 'Inspect chatters, view message history, and follow age'
+---
+
+User inspection lets you view detailed information about a specific chatter, including their message history, follow age, and subscription status.
+
+<img src="/images/message-log.png" alt="User inspection view" />
+
+## Opening User Inspect
+
+There are two ways to open user inspection:
+
+<Tabs>
+  <Tab title="From Message">
+    1. Navigate to a message from the user you want to inspect
+    2. Press `Ctrl+L` (or your configured inspect keybind)
+    3. User inspect opens with the selected user's information
+  </Tab>
+  
+  <Tab title="By Command">
+    Type the command with the username:
+    ```
+    /inspect <username>
+    ```
+    Example:
+    ```
+    /inspect nightbot
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  User inspection supports fuzzy search, so you don't need to type the exact username.
+</Note>
+
+## User Information Panel
+
+The user info panel displays at the top of the inspect view:
+
+### Displayed Information
+
+<CardGroup cols={2}>
+  <Card title="Basic Info" icon="user">
+    - Display name
+    - User ID
+    - Account creation date
+    - Current badges
+  </Card>
+  <Card title="Channel Relationship" icon="heart">
+    - Follow status and date
+    - Subscription months (cumulative)
+    - Subscription streak
+    - Mod/VIP status (from badges)
+  </Card>
+</CardGroup>
+
+### Example Display
+
+```
+User ExampleUser (123456789) - [subscriber,moderator]
+Account created at: 15.03.2020 14:30:22 - Following since: 01.01.2021 12:00:00
+Subscribed for 24 Months - 24 Month Sub Streak!
+```
+
+<Tip>
+  The inspect view uses data from the IVR API and Twitch API for accurate follow and sub information.
+</Tip>
+
+## Message History
+
+The main section shows all messages from the inspected user in the current channel.
+
+### Message Sources
+
+Chatuino combines two message sources:
+
+<Steps>
+  <Step title="Current Session Messages">
+    All messages from the user that you've seen in the current session (from the chat window)
+  </Step>
+  
+  <Step title="Logged Messages">
+    Historical messages from the user stored in the local SQLite database (if logging is enabled)
+  </Step>
+  
+  <Step title="Merge and Sort">
+    Messages are deduplicated and sorted by timestamp for a complete view
+  </Step>
+</Steps>
+
+<Note>
+  Chatuino only shows messages **you've seen**. To build a complete history, enable chat logging in settings.
+</Note>
+
+### Messages Displayed
+
+The inspect view shows:
+
+✅ **Messages from the inspected user**
+✅ **Messages that mention the inspected user**
+✅ **Timeout/ban events affecting the user**
+
+❌ Filters out:
+- Messages from other users (unless they mention the inspected user)
+- Global announcements
+- Channel events not related to the user
+
+### Time Format
+
+User inspect uses a separate time format configurable in settings:
+
+```yaml
+chat:
+  user_inspect_time_format: "02.01.2006 15:04:05"
+```
+
+This allows you to use a different (often more detailed) timestamp format in inspect mode compared to regular chat.
+
+## Navigation and Search
+
+While in user inspect mode, you have full chat navigation:
+
+### Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | Navigate between messages |
+| `t` | Jump to top |
+| `b` | Jump to bottom |
+| `/` | Search within user's messages |
+| `i` | Enter insert mode (reply in main chat) |
+| `Escape` | Close user inspect |
+
+### Search in Inspect
+
+Press `/` to search within the inspected user's messages:
+
+- All search filters work the same as in regular chat
+- `content:`, `user:`, regex, etc.
+- Results are limited to the inspected user's messages and mentions
+
+<Tip>
+  Searching in user inspect is useful for finding specific topics discussed by a chatter.
+</Tip>
+
+## Insert Mode in Inspect
+
+You can send messages while in user inspect mode:
+
+<Steps>
+  <Step title="Enter Insert Mode">
+    Press `i` to focus the message input
+  </Step>
+  
+  <Step title="Type Message">
+    Your message is sent to the **main channel** (not just the inspected user)
+  </Step>
+  
+  <Step title="Exit Insert Mode">
+    - `Enter`: Send and return to inspect view
+    - `Escape`: Cancel and return to inspect view
+  </Step>
+</Steps>
+
+<Warning>
+  Messages sent from user inspect mode go to the main channel chat, not a DM to the inspected user.
+</Warning>
+
+## Chat Logging Integration
+
+To get the most out of user inspection, enable chat logging:
+
+### Enable Logging
+
+In `settings.yaml`:
+
+```yaml
+moderation:
+  store_chat_logs: true
+  logs_channel_include:
+    - "*"  # Log all channels
+  logs_channel_exclude: []  # Exclude specific channels
+```
+
+### What Gets Logged
+
+When enabled, Chatuino stores:
+- All private messages (chat messages)
+- User IDs and display names
+- Timestamps
+- Message content
+- Emote data
+
+### Database Location
+
+```
+~/.local/share/chatuino/chatuino.db  # Linux
+~/Library/Application Support/chatuino/chatuino.db  # macOS
+```
+
+<Note>
+  The database uses SQLite with WAL mode and batched inserts (20 messages or 5 seconds) for performance.
+</Note>
+
+### Channel Filtering
+
+You can control which channels are logged:
+
+<Tabs>
+  <Tab title="Include Specific Channels">
+    ```yaml
+    logs_channel_include:
+      - "xqc"
+      - "shroud"
+      - "pokimane"
+    ```
+  </Tab>
+  
+  <Tab title="Exclude Specific Channels">
+    ```yaml
+    logs_channel_include:
+      - "*"  # All channels
+    logs_channel_exclude:
+      - "test_channel"
+      - "spam_channel"
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Chat logging can consume significant disk space in high-volume channels. Monitor your database size.
+</Warning>
+
+## Use Cases
+
+### Moderation
+
+<CardGroup cols={2}>
+  <Card title="Pattern Detection" icon="chart-line">
+    Review a user's message history to identify:
+    - Repeated rule violations
+    - Spam patterns
+    - Behavioral changes
+  </Card>
+  <Card title="Context for Actions" icon="scale-balanced">
+    See full context before making moderation decisions:
+    - First-time offense vs. repeat offender
+    - User's contribution to chat
+    - Follow and sub loyalty
+  </Card>
+</CardGroup>
+
+### Community Management
+
+<CardGroup cols={2}>
+  <Card title="Recognize Regulars" icon="star">
+    Quickly check:
+    - How long they've been following
+    - Subscription status
+    - Message frequency
+  </Card>
+  <Card title="Support Requests" icon="question">
+    Review conversation history:
+    - Previous support interactions
+    - Recurring issues
+    - User expertise level
+  </Card>
+</CardGroup>
+
+### Content Creation
+
+<CardGroup cols={2}>
+  <Card title="Highlight Reel" icon="video">
+    Find memorable messages:
+    - Funny quotes
+    - Prediction winners
+    - Community moments
+  </Card>
+  <Card title="Community Stats" icon="chart-bar">
+    Track engagement:
+    - Most active chatters
+    - Long-term subscribers
+    - Loyal followers
+  </Card>
+</CardGroup>
+
+## Limitations
+
+<Warning>
+  User inspection has some limitations:
+  
+  - **Only shows messages you've seen**: If you weren't in chat, those messages aren't available (unless logged)
+  - **No DM support**: Cannot inspect or send direct messages
+  - **Channel-specific**: Only shows messages from the current channel
+  - **No cross-account**: Cannot view messages from other accounts' channels
+</Warning>
+
+## Tips and Tricks
+
+<AccordionGroup>
+  <Accordion title="Quick Timeout from Inspect">
+    1. Open user inspect (`Ctrl+L`)
+    2. Press `t` to populate `/timeout <user> 600`
+    3. Press `i` to enter insert mode
+    4. Edit duration/reason and send
+  </Accordion>
+  
+  <Accordion title="Building a Message Database">
+    Enable logging early to build comprehensive histories:
+    ```yaml
+    moderation:
+      store_chat_logs: true
+      logs_channel_include:
+        - "*"
+    ```
+    The longer Chatuino runs with logging enabled, the more complete user histories become.
+  </Accordion>
+  
+  <Accordion title="Fuzzy Search for Usernames">
+    User inspection uses fuzzy matching, so these all work:
+    - `/inspect night` → nightbot
+    - `/inspect bot` → nightbot
+    - `/inspect nb` → nightbot
+  </Accordion>
+  
+  <Accordion title="Multi-Tab Inspect">
+    You cannot open user inspect in multiple tabs simultaneously, but you can:
+    1. Inspect a user in one tab
+    2. Switch tabs with `Ctrl+Left/Right`
+    3. Inspect a different user in another tab
+  </Accordion>
+</AccordionGroup>

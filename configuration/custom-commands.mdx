@@ -1,0 +1,189 @@
+---
+title: Custom Commands
+description: Create custom chat commands with templates in Chatuino
+---
+
+Chatuino allows you to configure custom commands that are suggested to you during text input. Commands can be simple text replacements or dynamic templates using Go's templating engine.
+
+## Configuration
+
+Custom commands are configured in the `custom_commands` section of `~/.config/chatuino/settings.yaml`.
+
+## Basic Commands
+
+A simple custom command replaces a trigger with static text:
+
+```yaml
+custom_commands:
+  - trigger: "/ocean"
+    replacement: "OCEAN MAN 🌊 😍 Take me by the hand ✋ lead me to the land that you understand 🙌 🌊 OCEAN MAN 🌊 😍 The voyage 🚲 to the corner of the 🌎 globe is a real trip 👌 🌊 OCEAN MAN 🌊 😍 The crust of a tan man 👳 imbibed by the sand 👍 Soaking up the 💦 thirst of the land 💯"
+```
+
+When you type `/ocean` and accept the suggestion (default: Tab), it expands to the full replacement text.
+
+## Command Structure
+
+```yaml
+custom_commands:
+  - trigger: string    # Command trigger (must start with / and be at least 4 characters)
+    replacement: string # Text or template to insert
+```
+
+### Trigger Requirements
+
+- **Must start with `/`**
+- **Minimum 3 characters after the `/`** (4 total)
+- **Cannot conflict with built-in commands** (e.g., `/timeout`, `/ban`, `/clear`)
+
+### How Commands Work
+
+1. Start typing the trigger (e.g., `/ocean`)
+2. The command appears as a suggestion
+3. Press **Tab** (default) to accept and insert the replacement
+4. Review the expanded text before sending
+5. Press **Enter** to send the message
+
+<Warning>
+Templates are **never** rendered when you press Enter. Always review your input before sending.
+</Warning>
+
+## Templated Commands
+
+Custom commands support [Go templates](https://pkg.go.dev/text/template) for dynamic content:
+
+```yaml
+custom_commands:
+  - trigger: "/with-template"
+    replacement: "CurrentTime: {{ .CurrentTime }}; CurrentDateTime: {{ .CurrentDateTime }}; BroadcastID: {{ .BroadcastID }}; BroadcastName: {{ .BroadcastName }}; SelectedDisplayName: {{ .SelectedDisplayName }}; SelectedUserID: {{ .SelectedUserID }}; Message: {{ .SelectedMessageContent }}"
+```
+
+## Template Variables
+
+### Available in Any Context
+
+| Variable | Type | Description |
+| -------- | ---- | ----------- |
+| `CurrentTime` | string | The current local time |
+| `CurrentDateTime` | string | The current local date and time |
+| `BroadcastID` | string | The broadcaster's user ID |
+| `BroadcastName` | string | The broadcaster's username |
+| `RawMessage` | object | The complete internal message struct |
+| `MessageType` | string | Type of message (PrivateMessage, SubMessage, SubGiftMessage) |
+
+### Chat Message Selected
+
+Available when you have a chat message selected:
+
+| Variable | Type | Description |
+| -------- | ---- | ----------- |
+| `SelectedDisplayName` | string | The sender's display name |
+| `SelectedUserID` | string | The sender's user ID |
+| `SelectedMessageContent` | string | The sender's message text |
+
+### Sub Alert Message Selected
+
+Available when you have a subscription alert selected:
+
+| Variable | Type | Description |
+| -------- | ---- | ----------- |
+| `SubMessageCumulativeMonths` | int | Chatter's total subscribed months |
+| `SubMessageStreakMonths` | int | Chatter's current streak |
+| `SubMessageSubPlan` | string | Subscription tier |
+
+### Sub Gift Message Selected
+
+Available when you have a gift subscription alert selected:
+
+| Variable | Type | Description |
+| -------- | ---- | ----------- |
+| `SubGiftReceiptDisplayName` | string | Gift recipient's display name |
+| `SubGiftRecipientID` | string | Gift recipient's user ID |
+| `SubGiftMonths` | int | Number of months gifted |
+| `SubGiftSubPlan` | string | Gift subscription tier |
+| `SubGiftGiftMonths` | int | Gift months |
+
+## Custom Moderation Commands
+
+You can create shortcuts for moderation actions:
+
+```yaml
+custom_commands:
+  # Quick timeout for spam
+  - trigger: "/spam"
+    replacement: "/timeout {{ .SelectedDisplayName }} 10 Please stop spamming."
+  
+  # Custom ban with reason
+  - trigger: "/customban"
+    replacement: "/ban {{ .SelectedDisplayName }} Violating community guidelines."
+  
+  # Timeout with custom duration
+  - trigger: "/t5m"
+    replacement: "/timeout {{ .SelectedDisplayName }} 300"
+```
+
+## Practical Examples
+
+### Time-Based Greeting
+
+```yaml
+- trigger: "/hello"
+  replacement: "Hello chat! The time is {{ .CurrentTime }}"
+```
+
+### User Mention
+
+```yaml
+- trigger: "/reply"
+  replacement: "@{{ .SelectedDisplayName }} thanks for the message!"
+```
+
+### Stream Info
+
+```yaml
+- trigger: "/info"
+  replacement: "You're watching {{ .BroadcastName }}! Broadcaster ID: {{ .BroadcastID }}"
+```
+
+### Quote Message
+
+```yaml
+- trigger: "/quote"
+  replacement: "{{ .SelectedDisplayName }} said: \"{{ .SelectedMessageContent }}\""
+```
+
+## Go Template Features
+
+All features of Go's templating engine are available:
+
+### Conditionals
+
+```yaml
+- trigger: "/check"
+  replacement: "{{ if .SelectedDisplayName }}Hello {{ .SelectedDisplayName }}{{ else }}No user selected{{ end }}"
+```
+
+### String Functions
+
+Go templates support various text manipulations. See the [Go template documentation](https://pkg.go.dev/text/template) for complete details.
+
+## Tips
+
+- **Test templates carefully** - Always review the expanded text before sending
+- **Keep triggers short** - Easier to type and remember
+- **Use descriptive names** - `/spam` is clearer than `/s`
+- **Document your commands** - Keep a list of your custom commands for reference
+- **Context-aware commands** - Use template variables that match the context (e.g., `SelectedDisplayName` for user-focused commands)
+
+## Validation
+
+Chatuino validates custom commands on startup:
+
+- Triggers must start with `/` and be at least 4 characters
+- Triggers cannot conflict with built-in commands
+- Invalid commands will prevent Chatuino from starting with an error message
+
+## Command Suggestions
+
+Custom commands appear in the autocomplete suggestions when you start typing the trigger. They are displayed alongside built-in commands and will be marked as custom.
+
+Press **Tab** (default) to accept a suggestion and insert the replacement text.

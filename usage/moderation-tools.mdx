@@ -1,0 +1,520 @@
+---
+title: 'Moderation Tools'
+description: 'Moderator commands, tools, and workflows for managing Twitch chat'
+---
+
+Chatuino provides comprehensive moderation tools for Twitch moderators and broadcasters, including API-based commands and quick shortcuts.
+
+## Moderator Status Detection
+
+Chatuino automatically detects your moderator status when joining a channel:
+
+<Steps>
+  <Step title="API Check">
+    Queries the IVR API for mod/VIP lists on the channel
+  </Step>
+  
+  <Step title="Fallback on Error">
+    If the API fails, Chatuino assumes you're a mod (to keep commands available)
+  </Step>
+  
+  <Step title="IRC Confirmation">
+    Your actual status is confirmed by Twitch's `USERSTATE` IRC message
+  </Step>
+  
+  <Step title="Broadcaster Override">
+    If you're the broadcaster of the channel, you're always treated as a moderator
+  </Step>
+</Steps>
+
+<Note>
+  The status bar shows "Mod" when you're confirmed as a moderator. If the initial check failed, mod status is assumed but not displayed.
+</Note>
+
+## Moderation Commands
+
+These commands are only available when you have moderator status:
+
+### Timeout User
+
+```
+/timeout <username> [duration] [reason]
+```
+
+Temporarily restricts a user from chatting.
+
+**Parameters:**
+- `username` (required): The user to timeout
+- `duration` (optional): Seconds to timeout (default: 1)
+- `reason` (optional): Reason for timeout
+
+**Examples:**
+```
+/timeout spammer 600
+/timeout troll 3600 Repeated spam
+/timeout user 1
+```
+
+<Tip>
+  Press `t` while hovering over a message to quickly populate `/timeout <username> 600` in your input.
+</Tip>
+
+### Ban User
+
+```
+/ban <username> [reason]
+```
+
+Permanently restricts a user from chatting.
+
+**Parameters:**
+- `username` (required): The user to ban
+- `reason` (optional): Reason for ban
+
+**Examples:**
+```
+/ban spambot
+/ban harassment Repeated harassment of other users
+```
+
+<Warning>
+  Bans are permanent. Use `/timeout` for temporary restrictions.
+</Warning>
+
+### Unban User
+
+```
+/unban <username>
+```
+
+Removes a ban or timeout from a user.
+
+**Parameters:**
+- `username` (required): The user to unban
+
+**Example:**
+```
+/unban user123
+```
+
+### Delete Messages
+
+```
+/delete_selected_message <message_id>
+```
+
+Deletes a specific message from chat.
+
+**Parameters:**
+- `message_id` (required): The ID of the message to delete
+
+<Note>
+  This command is typically used internally. The message ID is automatically populated when using UI shortcuts.
+</Note>
+
+```
+/delete_all_messages
+```
+
+Deletes all messages in the channel (clears chat).
+
+<Warning>
+  This is a destructive action that affects all chatters. Use with caution.
+</Warning>
+
+### Announcements
+
+```
+/announcement <color> <message>
+```
+
+Sends a colored announcement to the channel.
+
+**Colors:**
+- `blue`
+- `green`
+- `orange`
+- `purple`
+- `primary` (channel's primary color)
+
+**Examples:**
+```
+/announcement blue Stream starting soon!
+/announcement orange Please be respectful in chat
+/announcement primary Welcome to the stream!
+```
+
+<Tip>
+  Announcements appear with a special colored format and are more visible than regular messages.
+</Tip>
+
+### Stream Markers
+
+```
+/marker [description]
+```
+
+Creates a stream marker at the current timestamp (for VOD navigation).
+
+**Parameters:**
+- `description` (optional): Note about what happened at this moment
+
+**Examples:**
+```
+/marker
+/marker Epic victory royale
+/marker Bug discovered here
+```
+
+<Note>
+  Markers are only created if the stream is live and VODs are enabled.
+</Note>
+
+## Command Auto-Completion
+
+When you're a moderator, Chatuino suggests moderation commands as you type:
+
+<img src="/images/auto-completions.png" alt="Mod command auto-completion" />
+
+Suggested commands include:
+- `/ban`
+- `/unban`
+- `/timeout`
+- `/announcement`
+- `/marker`
+
+Press `Tab` to accept the suggestion.
+
+## Quick Moderation Shortcuts
+
+### Timeout Shortcut
+
+The fastest way to timeout a user:
+
+<Steps>
+  <Step title="Navigate to Message">
+    Use arrow keys to select the offending message
+  </Step>
+  
+  <Step title="Press 't' Key">
+    This populates: `/timeout <username> 600`
+  </Step>
+  
+  <Step title="Adjust and Send">
+    Edit the duration or reason, then press Enter
+  </Step>
+</Steps>
+
+<Tip>
+  The default timeout duration of 600 seconds (10 minutes) is a common "warning" timeout.
+</Tip>
+
+### Copy Message Shortcut
+
+Press `Alt+C` on a message to:
+- Copy its content to your input field
+- Useful for quoting rule violations in timeout reasons
+- Helpful for documenting patterns
+
+## Viewing Moderation Events
+
+Chatuino displays moderation actions in chat:
+
+### Timeout Notifications
+
+```
+[Clear Chat]: username was timed out for 10 minutes
+```
+
+- Shows the username
+- Displays the timeout duration
+- Appears with a distinct "Clear Chat" alert style
+
+### Ban Notifications
+
+```
+[Clear Chat]: username was permanently banned.
+```
+
+- Shows the username
+- Indicates permanent ban
+- Appears with a distinct alert style
+
+### Message Deletion
+
+```
+[Clear Message]: A message from username was removed.
+```
+
+- Shows the affected user
+- Indicates individual message deletion
+- Deleted messages appear with strikethrough in chat history
+
+<Note>
+  When a user is timed out or banned, all their messages in your visible chat history are marked with strikethrough.
+</Note>
+
+## Channel Tools
+
+### Create Clip
+
+```
+/createclip
+```
+
+Creates a clip of the current moment (last 60 seconds).
+
+**Response:**
+```
+@YourName Created clip can be edited here: https://clips.twitch.tv/...
+```
+
+<Accordion title="Clip Creation Requirements">
+  - Stream must be live
+  - Broadcaster must allow clips
+  - You must be authenticated
+  - Required OAuth scope: `clips:edit`
+</Accordion>
+
+### Open Channel in Browser
+
+Quickly open the channel or chat in your browser:
+
+| Shortcut | Action |
+|----------|--------|
+| (See keybinds) | Open channel stream player |
+| (See keybinds) | Open chat popout |
+
+Or use commands:
+
+```
+/channel
+/popupchat
+```
+
+## Local Filter Commands
+
+These filters apply locally and don't affect the actual Twitch channel:
+
+### Local Subscribers Mode
+
+```
+/localsubscribers
+```
+
+Filter chat to show only subscriber messages. Useful for:
+- High-volume chats
+- Focusing on sub-only conversations
+- Reducing noise during events
+
+To disable:
+```
+/localsubscribersoff
+```
+
+<Note>
+  Your messages, broadcaster messages, mod messages, VIP messages, paid messages, staff, and messages with bits are **never** filtered out.
+</Note>
+
+### Unique Only Mode
+
+```
+/uniqueonly
+```
+
+Filter chat to hide duplicate or highly similar messages.
+
+- Uses Levenshtein distance to detect similarity
+- Hides messages with distance < 3
+- Caches messages for 10 seconds
+- Aggressive spam filtering
+
+To disable:
+```
+/uniqueonlyoff
+```
+
+<Warning>
+  Unique only mode may hide legitimate messages in spam-heavy situations. Use carefully.
+</Warning>
+
+## Pyramid Command
+
+```
+/pyramid <word> <count>
+```
+
+Sends a message pyramid (for fun or testing).
+
+**Parameters:**
+- `word`: The word/emote to pyramid
+- `count`: Number of levels (peak of pyramid)
+
+**Example:**
+```
+/pyramid Kappa 3
+```
+
+Sends:
+```
+Kappa
+Kappa Kappa
+Kappa Kappa Kappa
+Kappa Kappa
+Kappa
+```
+
+<Warning>
+  - Disabled in slow mode (for non-broadcasters)
+  - Sends messages with 1.05-second delay
+  - Includes duplicate bypass character
+  - Use responsibly to avoid spam
+</Warning>
+
+## User Inspection for Moderation
+
+Combine user inspection with moderation tools:
+
+<Steps>
+  <Step title="Open User Inspect">
+    Press `Ctrl+L` on a user's message
+  </Step>
+  
+  <Step title="Review History">
+    See all messages from the user in your logs
+  </Step>
+  
+  <Step title="Identify Patterns">
+    Look for:
+    - Repeated rule violations
+    - Spam patterns
+    - Escalating behavior
+  </Step>
+  
+  <Step title="Take Action">
+    Use timeout/ban commands with informed context
+  </Step>
+</Steps>
+
+<Tip>
+  Enable chat logging to build comprehensive user histories for better moderation decisions.
+</Tip>
+
+## Advanced Moderation Workflows
+
+### Pattern-Based Moderation
+
+Use search to find problematic patterns:
+
+```
+/content:scam
+/user:spambot
+/badge:subscriber is:first
+```
+
+Then navigate with arrow keys and use the `t` shortcut to timeout.
+
+### Multi-Channel Moderation
+
+Moderate multiple channels simultaneously:
+
+1. Open tabs for each channel (`Ctrl+T`)
+2. Use the **Mention Tab** to track mentions across all channels
+3. Switch between tabs with `Ctrl+Left/Right`
+4. Each tab maintains independent mod status
+
+### Logging for Accountability
+
+Enable chat logging to keep records:
+
+```yaml
+moderation:
+  store_chat_logs: true
+  logs_channel_include:
+    - "*"
+```
+
+Benefits:
+- Review past moderation decisions
+- Build case histories for repeat offenders
+- Document incident timelines
+- Export evidence if needed
+
+## Error Handling
+
+Chatuino provides clear error messages for failed mod actions:
+
+<AccordionGroup>
+  <Accordion title="Unauthorized">
+    **Error:** `Unauthorized to <action>`
+    
+    **Cause:**
+    - You're not actually a mod
+    - Missing OAuth scopes
+    - Token expired
+    
+    **Fix:**
+    - Re-authenticate with `/account`
+    - Verify mod status with broadcaster
+  </Accordion>
+  
+  <Accordion title="User Not Found">
+    **Error:** `User <username> can not be found`
+    
+    **Cause:**
+    - Username misspelled
+    - User doesn't exist
+    - User changed name
+    
+    **Fix:**
+    - Check spelling
+    - Search for correct username
+  </Accordion>
+  
+  <Accordion title="Rate Limit">
+    **Error:** `Exceeded the number of <action>`
+    
+    **Cause:**
+    - Too many requests to Twitch API
+    - Announcement cooldown
+    
+    **Fix:**
+    - Wait before retrying
+    - Reduce command frequency
+  </Accordion>
+  
+  <Accordion title="Stream Offline">
+    **Error:** `<channel> not live or has VODs disabled`
+    
+    **Cause:**
+    - Trying to create marker while offline
+    - Trying to clip while offline
+    
+    **Fix:**
+    - Wait for stream to go live
+    - Verify broadcaster enabled VODs/clips
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Review Before Action" icon="eye">
+    Always check user history with `/inspect` before permanent bans
+  </Card>
+  <Card title="Document Reasons" icon="pen">
+    Include clear reasons in timeout/ban commands for transparency
+  </Card>
+  <Card title="Start with Warnings" icon="warning">
+    Use short timeouts (60-600s) for first-time offenses
+  </Card>
+  <Card title="Enable Logging" icon="database">
+    Keep chat logs for evidence and pattern detection
+  </Card>
+  <Card title="Use Local Filters" icon="filter">
+    Reduce noise with `/localsubscribers` during high-volume events
+  </Card>
+  <Card title="Coordinate with Team" icon="users">
+    Use mention tab to track mod team communications
+  </Card>
+</CardGroup>
