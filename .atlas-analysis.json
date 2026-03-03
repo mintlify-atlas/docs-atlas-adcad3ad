@@ -1,0 +1,106 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Chatuino",
+  "projectDescription": "A feature-rich TUI Twitch IRC client for terminal enthusiasts",
+  "theme": "palm",
+  "primaryColor": "#9147ff",
+  "lightColor": "#bf94ff",
+  "darkColor": "#772ce8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Usage Guide",
+            "pages": [
+              "usage/accounts",
+              "usage/joining-chats",
+              "usage/chat-features",
+              "usage/emotes",
+              "usage/user-inspection",
+              "usage/moderation-tools"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/keybindings",
+              "configuration/themes",
+              "configuration/custom-commands"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/self-hosting",
+              "advanced/message-search",
+              "advanced/chat-logging",
+              "advanced/tab-types"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "reference/cli-commands",
+              "reference/chat-commands",
+              "reference/keybinds"
+            ]
+          },
+          {
+            "group": "Server API",
+            "pages": [
+              "reference/server-endpoints"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multiple account management with Twitch OAuth",
+    "Join multiple chats simultaneously",
+    "Emote rendering (7TV, BTTV, FFZ, Twitch) with in-terminal graphics",
+    "User inspection mode with chat history",
+    "Message search with advanced filters",
+    "Moderator tools and quick timeout shortcuts",
+    "Custom commands with Go template support",
+    "Local chat logging to SQLite",
+    "Configurable themes and keybindings",
+    "Self-hostable authentication server",
+    "Tab types (channel, mentions, live notifications)",
+    "Anonymous lurking mode"
+  ],
+  "publicApiSurface": [
+    "chatuino",
+    "chatuino account",
+    "chatuino account list",
+    "chatuino account add",
+    "chatuino account remove",
+    "chatuino server",
+    "chatuino cache",
+    "chatuino contributors",
+    "/join <channel>",
+    "/part",
+    "/inspect <username>",
+    "/localsubscribers",
+    "/uniqueonly",
+    "/timeout <user> <duration> [reason]",
+    "/ban <user> [reason]",
+    "/unban <user>"
+  ]
+}
